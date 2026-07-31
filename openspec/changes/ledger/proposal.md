@@ -40,5 +40,10 @@ pass that replaces rather than updates. Currently proven only by reading
 - No sync, no account, no server. The ledger is the reader's, on their machine.
 - No `.apkg` writer. That is a zip of a SQLite database; TSV is the documented
   import path and costs two lines.
+- **No reordering a slide's `cards` array.** It is append-only. The seeded id
+  is positional (`slideId#n`), which is exactly what lets a typo fix keep a
+  three-month interval — and equally what would rehome that interval onto a
+  neighbour if the array were spliced. Editing text in place is safe and
+  expected; moving entries is not. See `tasks.md` task 8.
 - No card editing UI beyond add and delete. Editing a seeded card would fight
   the reconcile pass.

@@ -28,7 +28,7 @@ import {
 } from '../src/kernel/tone.js';
 
 import { gainEncode, gainDecode, gainWeight, gainCost } from '../src/kernel/gainmap.js';
-import { psnr, ssim, knee, efficiency } from '../src/kernel/metric.js';
+import { psnr, ssim, knee, efficiency, butteraugliLite } from '../src/kernel/metric.js';
 import { renderScene, sceneStats, SCENES, rng } from '../src/kernel/scene.js';
 import {
   newCard, grade, dueQueue, counts, retention, forecast,
@@ -382,6 +382,53 @@ test('SSIM is 1 on identity and drops with structural damage', () => {
     blurred[i] = blurred[i + 1] = blurred[i + 2] = v;
   }
   assert.ok(ssim(blurred, a, w, h) < 0.9, 'contrast loss must register');
+});
+
+/**
+ * The scale constant inside `butteraugliLite` was fitted in a browser against a
+ * JPEG quality ladder, and node cannot encode JPEG, so the fit itself cannot be
+ * re-derived here — the ladder lives in openspec/changes/concepts/NOTES.md.
+ *
+ * What node *can* pin is the shape: zero on identity, and strictly increasing
+ * with the amount of damage. That is what catches a sign flip, a swapped
+ * operand, or a percentile that silently became a mean — the three ways this
+ * function can break without any test noticing.
+ */
+test('butteraugliLite is zero on identity and rises with damage', () => {
+  const w = 32, h = 32;
+  const base = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      const v = ((x >> 2) + (y >> 2)) % 2 ? 200 : 60; // structure to damage
+      base[i] = base[i + 1] = base[i + 2] = v;
+      base[i + 3] = 255;
+    }
+  }
+
+  close(butteraugliLite(base, base, w, h), 0, 1e-9, 'identical images cost nothing');
+
+  // Deterministic damage, not Math.random: a flaky metric test is worse than
+  // none. The sign alternates so the block mean is preserved and only local
+  // contrast moves — the failure mode PSNR is blind to and this metric exists
+  // to catch.
+  const damaged = (amp) => {
+    const d = base.slice();
+    for (let p = 0, i = 0; i < d.length; i += 4, p++) {
+      const s = p % 2 ? amp : -amp;
+      d[i] = d[i + 1] = d[i + 2] = base[i] + s;
+    }
+    return d;
+  };
+
+  const ladder = [2, 6, 12, 24, 48].map((amp) => butteraugliLite(base, damaged(amp), w, h));
+  for (let i = 1; i < ladder.length; i++) {
+    assert.ok(
+      ladder[i] > ladder[i - 1],
+      `error must rise with damage: ${ladder.map((v) => v.toFixed(3)).join(' < ')}`,
+    );
+  }
+  assert.ok(ladder[0] > 0, 'any visible damage must cost something');
 });
 
 test('knee finds the elbow of a bytes/quality curve', () => {

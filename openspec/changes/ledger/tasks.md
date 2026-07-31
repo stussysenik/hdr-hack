@@ -28,20 +28,42 @@ session walk.
 
 ## Open
 
-- [ ] 7. **No end-to-end test of the surfaces.** Everything above the scheduler
-      is verified only by "it mounted without throwing". Walk it: add a card,
-      review it through all four grades, export TSV, reload, confirm the
-      interval survived and the text edit did not reset it. Then record the
-      walk here with what it proved.
-- [ ] 8. `ledger.seed` removes seeded cards whose slide or index no longer
-      exists. Reordering a slide's `cards` array therefore silently rehomes
-      scheduling onto the wrong card, because the id is positional. Either
-      derive the id from a hash of the front text, or state in the proposal
-      that card order is append-only. The second is cheaper and probably right.
-- [ ] 9. Import is missing — export exists both ways, import neither. A reader
-      who exports JSON cannot get it back in. Either add the file input or
-      remove the JSON export, because an export with no import is a dead end
-      dressed as a feature.
+- [x] 7. **Walked in the browser, reading values only — no look was judged.**
+      Boot to walk end: **zero console errors**. `add` returns a `u`-prefixed
+      card; grading it `again`/`hard`/`good` holds it in `learning` at interval
+      0, and `easy` graduates it to `review` at **4 days, ease 2.65, reps 1** —
+      the learning steps and easy-skip that the scheduler tests assert,
+      confirmed through the live surface.
+
+      **The change's falsifier, run:** seeded card `ratio#0` driven to `review`
+      (interval 4, ease 2.65), then both its front and back replaced in the
+      slide definition and `seed` re-run. Reconcile reported
+      `{added: 0, refreshed: 2, removed: 0}`; state, interval, due and ease were
+      **identical** after. Editing a card's text does not reset its schedule.
+
+      Export measured at 23,010 B of JSON for 51 cards. The profile was reset to
+      unscheduled at the end of the walk.
+- [x] 8. **Stated at the site that depends on it.** `ledger.seed` now opens with
+      the constraint in full: a slide's `cards` array is APPEND-ONLY, because
+      the id is positional and that is the same property that lets a typo fix
+      keep a three-month interval. Hashing the front text was the alternative
+      and was rejected — it makes the id stable under reordering and unstable
+      under editing, trading a rare mistake for a routine one.
+- [x] 9. **Import added.** `loadText` in `dom.js` — `FileReader`, not
+      `File.text()`, which is a promise in one engine and undefined in another
+      on a `file://` origin — and an `Import` button in the ledger foot beside
+      the two exports. The imported set replaces the ledger and is then run
+      through the same `seed` reconcile that runs at boot, so there is no second
+      merge rule that could disagree with the first. A file that is not a deck
+      export is refused into the status bar rather than partially applied.
+
+## Open
+
+- [ ] 11. The Import button's own click path is unproven — a native file picker
+      cannot be driven headlessly. Verified instead that every symbol its
+      handler names resolves in the welded scope, and that the button renders
+      into the ledger foot: `Close · Anki TSV · JSON · Import · Reset schedule ·
+      Review`. The residual risk is the picker itself.
 
 ## Owner
 

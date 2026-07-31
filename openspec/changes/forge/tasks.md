@@ -24,14 +24,13 @@ cumulative suite.
 
 ## Open
 
-- [ ] 7. The MANIFEST-coverage gate catches a `src/` file missing from the
-      build, but nothing catches a slide added to MANIFEST and forgotten in
-      `SLIDES` in `deck.js`. Add that cross-check to `verify.sh`: every
-      `SLIDE_*` constant declared in `src/slides/` must appear in the `SLIDES`
-      array. One grep and a diff.
-- [ ] 8. Artifact is **253 KB**. No budget has been agreed, so there is nothing
-      to fail against. Either set one in this proposal or delete the concern —
-      an unstated budget is not a gate.
+- [x] 7. `slides` gate in `verify.sh` — every `SLIDE_*` declared in
+      `src/slides/` must appear in the `SLIDES` array in `deck.js`. Passing
+      over all twelve.
+- [x] 8. Budget set and gated: **281 KB**, derived from slide 12's own
+      comparison against a 4 MP JPEG at 563 KB — half of that keeps the closing
+      claim true by a factor of two rather than by a hair. Artifact is
+      **259 KB**. See `changes/harden` task 5.
 
 ## Owner
 

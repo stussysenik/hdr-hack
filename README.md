@@ -8,9 +8,10 @@ numbers. Plus a spaced-repetition ledger, so the twelve things survive Thursday.
 Double-click `dist/hdr.html`.
 
 ```sh
-node --test 'test/*.test.js'   # the colour kernel — 49 tests
+node --test 'test/*.test.js'   # the colour kernel — 50 tests
 node forge.mjs                 # src/ -> dist/hdr.html
-./verify.sh                    # nine gates, then a NOT PROVEN block
+node lint.mjs                  # oxlint over the welded scope
+./verify.sh                    # eleven gates, then a NOT PROVEN block
 node serve.mjs                 # http://localhost:8137
 ```
 
@@ -55,7 +56,8 @@ src/kernel/   pure maths — colour, tone, gain maps, metrics, scenes, SM-2
 src/shell/    the applet — display probe, DOM, controls, plot, raster, deck
 src/slides/   twelve concepts, one file each
 forge.mjs     the weld — ~60 lines, node builtins, refuses a network reference
-verify.sh     nine gates, ending in what they did NOT prove
+lint.mjs      oxlint via npx, on the weld — nothing is installed, ever
+verify.sh     eleven gates, ending in what they did NOT prove
 dist/hdr.html the artifact
 ```
 

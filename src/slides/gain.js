@@ -44,7 +44,10 @@ const SLIDE_GAIN = {
     {
       k: 'sub', kind: 'range', label: 'Map subsample', min: 1, max: 16, step: 1, value: 4,
       unit: 'x', fmt: (v) => `1/${v.toFixed(0)}`,
-      note: 'Quarter resolution is the common shipping choice. Push it to see the failure.',
+      note:
+        'Quarter resolution is the common shipping choice. Push it to see the failure. ' +
+        'These four scenes are synthetic and every one has hard edges a photograph does not, ' +
+        'so the error at any subsample above 1 is a worst case, not a typical figure.',
     },
     {
       k: 'stops', kind: 'range', label: 'Viewer headroom', min: 0, max: 4, step: 0.05, value: 2,

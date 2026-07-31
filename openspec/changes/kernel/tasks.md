@@ -48,12 +48,15 @@ Gate: `node --test 'test/*.test.js'` — **49 passing, 0 failing.**
 
 ## Open
 
-- [ ] 13. `butteraugliLite` has no test pinning its **absolute scale** — only
+- [x] 13. `butteraugliLite` has no test pinning its **absolute scale** — only
       its inputs. The calibration constant (45) was fitted in a browser against
       a JPEG quality ladder and that ladder is recorded in
       `../concepts/NOTES.md`, but node cannot encode JPEG so the fit cannot be
-      re-derived by the gate. Add a monotonicity test instead: error must
-      increase with injected noise amplitude. Cheap, and it catches a sign flip.
+      re-derived by the gate. Monotonicity is pinned instead. Verified: zero
+      on identity to 1e-9, and strictly rising across a five-rung damage ladder
+      at amplitudes 2, 6, 12, 24, 48. The damage alternates sign per pixel so
+      the block mean is preserved and only local contrast moves — the failure
+      PSNR is blind to and this metric exists to catch. **50/50 tests.**
 
 ## Owner
 

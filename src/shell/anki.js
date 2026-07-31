@@ -36,6 +36,18 @@ const ledger = {
    * or index no longer exists so a deleted card does not linger forever.
    */
   seed(slides, now) {
+    // CONSTRAINT: a slide's `cards` array is APPEND-ONLY.
+    //
+    // The id is positional — `slideId#index` — so scheduling is bound to a
+    // slot, not to a text. That is the property that lets a typo fix keep a
+    // three-month interval, and it is also the property that silently rehomes
+    // an interval onto a different card if the array is reordered or a middle
+    // entry is deleted. Both directions follow from the same choice.
+    //
+    // The alternative — hashing the front text — makes the id stable under
+    // reordering and unstable under editing, which trades a rare mistake for a
+    // routine one. So: append new cards at the end, and never reorder or splice
+    // an existing one. Editing text in place is safe and expected.
     const wanted = new Map();
     for (const s of slides) {
       (s.cards || []).forEach((c, i) => wanted.set(`${s.id}#${i}`, { ...c, slide: s.id }));
@@ -353,6 +365,27 @@ function openLedger() {
           onclick: () => saveText('hdr-hack-deck.json', packDeck(ledger.cards)),
           title: 'Full state including scheduling',
         }, [icon('down'), h('span', 'JSON')]),
+        // An export with no import is a dead end dressed as a feature. The
+        // imported set replaces the ledger and is then reconciled against the
+        // slides, so cards from an older build of the deck are dropped and
+        // cards added since arrive unscheduled — the same pass that runs at
+        // boot, rather than a second merge rule that could disagree with it.
+        h('button.btn.ghost', {
+          onclick: () => loadText('.json,application/json', (text) => {
+            const cards = unpackDeck(text);
+            if (!cards) {
+              deck.setStatus([['import', 'refused', 'bad'], ['reason', 'not a deck export', 'bad']]);
+              return;
+            }
+            ledger.cards = cards;
+            ledger.seed(SLIDES, Date.now());
+            ledger.save();
+            deck.refreshCounts();
+            closeModal();
+            openLedger();
+          }),
+          title: 'Replace the ledger from an exported JSON file',
+        }, [icon('up'), h('span', 'Import')]),
       ]),
       h('div', { style: { display: 'flex', gap: '6px' } }, [
         h('button.btn.ghost', {

@@ -137,7 +137,7 @@ const SLIDE_BOOT = {
         const est = estimateHeadroom(d);
         const source = {
           api: 'reported by the engine',
-          floor: 'a conservative floor implied by the media query — the real figure is higher and unmeasurable from script',
+          floor: 'a conservative guess, not a reading — the media query carries no number, and the real figure is higher and unmeasurable from script',
           query: 'the display answered <code>standard</code>, so there is nothing above white',
           unknown: 'this engine cannot answer the question at all',
         }[est.source];

@@ -871,9 +871,9 @@ html[data-boot="ready"] #app { animation: fade 220ms var(--ease); }
 'use strict';
 
 /** Build facts, injected by the forge. Fixed-width so patching cannot resize the file. */
-const FORGE_BYTES = parseInt('000261197', 10) || null;
+const FORGE_BYTES = parseInt('000265360', 10) || null;
 const FORGE_MODULES = 27;
-const FORGE_NAMES = 188;
+const FORGE_NAMES = 189;
 const FORGE_DEPS = 0;
 
 
@@ -2364,9 +2364,15 @@ function estimateHeadroom(probe) {
     return { stops: Math.log2(Math.max(1, screen.highDynamicRangeHeadroom)), source: 'api' };
   }
   if (probe.dynamicRange === true) {
-    // The floor implied by the media query: to answer `high` a display must
-    // clear SDR reference by a meaningful margin. Two stops is conservative
-    // against every panel currently shipping that answers true.
+    // Two stops is a *judgement*, not a derivation, and saying otherwise would
+    // be the one thing this deck is built to avoid. Media Queries Level 5
+    // defines `dynamic-range: high` by qualities — "high peak brightness" and
+    // "high contrast ratio" — and attaches no number to either, so there is no
+    // threshold to cite. Two is chosen to sit below every panel the author has
+    // seen answer `high`, which makes it a conservative guess rather than a
+    // bound. The `floor` label on slide 01 exists so a reader never mistakes
+    // this for a reading; the manual probe on slide 03 is how it gets replaced
+    // by something measured.
     return { stops: 2, source: 'floor' };
   }
   if (probe.dynamicRange === false) return { stops: 0, source: 'query' };
@@ -2581,6 +2587,27 @@ function closeModal() {
 const modalOpen = () => !qs('#modal').hidden;
 
 /** Trigger a download of an in-memory string. No server, no network. */
+/**
+ * The other direction. `FileReader` rather than `File.text()` because the
+ * latter is a promise on a `file://` origin in one engine and undefined in
+ * another; the reader is older and works in both.
+ *
+ * The input is never attached to the document — it does not need to be for
+ * `click()` to open the picker, and an unattached node cannot be styled into
+ * the layout by accident.
+ */
+function loadText(accept, onText) {
+  const input = h('input', { type: 'file', accept });
+  input.addEventListener('change', () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.addEventListener('load', () => onText(String(reader.result)));
+    reader.readAsText(file);
+  });
+  input.click();
+}
+
 function saveText(filename, text, mime = 'application/json') {
   const url = URL.createObjectURL(new Blob([text], { type: mime }));
   const a = h('a', { href: url, download: filename });
@@ -3563,6 +3590,18 @@ const ledger = {
    * or index no longer exists so a deleted card does not linger forever.
    */
   seed(slides, now) {
+    // CONSTRAINT: a slide's `cards` array is APPEND-ONLY.
+    //
+    // The id is positional — `slideId#index` — so scheduling is bound to a
+    // slot, not to a text. That is the property that lets a typo fix keep a
+    // three-month interval, and it is also the property that silently rehomes
+    // an interval onto a different card if the array is reordered or a middle
+    // entry is deleted. Both directions follow from the same choice.
+    //
+    // The alternative — hashing the front text — makes the id stable under
+    // reordering and unstable under editing, which trades a rare mistake for a
+    // routine one. So: append new cards at the end, and never reorder or splice
+    // an existing one. Editing text in place is safe and expected.
     const wanted = new Map();
     for (const s of slides) {
       (s.cards || []).forEach((c, i) => wanted.set(`${s.id}#${i}`, { ...c, slide: s.id }));
@@ -3880,6 +3919,27 @@ function openLedger() {
           onclick: () => saveText('hdr-hack-deck.json', packDeck(ledger.cards)),
           title: 'Full state including scheduling',
         }, [icon('down'), h('span', 'JSON')]),
+        // An export with no import is a dead end dressed as a feature. The
+        // imported set replaces the ledger and is then reconciled against the
+        // slides, so cards from an older build of the deck are dropped and
+        // cards added since arrive unscheduled — the same pass that runs at
+        // boot, rather than a second merge rule that could disagree with it.
+        h('button.btn.ghost', {
+          onclick: () => loadText('.json,application/json', (text) => {
+            const cards = unpackDeck(text);
+            if (!cards) {
+              deck.setStatus([['import', 'refused', 'bad'], ['reason', 'not a deck export', 'bad']]);
+              return;
+            }
+            ledger.cards = cards;
+            ledger.seed(SLIDES, Date.now());
+            ledger.save();
+            deck.refreshCounts();
+            closeModal();
+            openLedger();
+          }),
+          title: 'Replace the ledger from an exported JSON file',
+        }, [icon('up'), h('span', 'Import')]),
       ]),
       h('div', { style: { display: 'flex', gap: '6px' } }, [
         h('button.btn.ghost', {
@@ -4104,7 +4164,7 @@ const SLIDE_BOOT = {
         const est = estimateHeadroom(d);
         const source = {
           api: 'reported by the engine',
-          floor: 'a conservative floor implied by the media query — the real figure is higher and unmeasurable from script',
+          floor: 'a conservative guess, not a reading — the media query carries no number, and the real figure is higher and unmeasurable from script',
           query: 'the display answered <code>standard</code>, so there is nothing above white',
           unknown: 'this engine cannot answer the question at all',
         }[est.source];
@@ -4906,7 +4966,12 @@ const SLIDE_MAP = {
       note: 'Which vertical slice of the colour volume the plot cuts.',
     },
     {
-      k: 'boost', kind: 'range', label: 'Chroma boost', min: 1, max: 2.5, step: 0.01, value: 1,
+      // 1.6, not 1.0. At boost 1 the excursion is small enough that the chroma
+      // search's JND early exit accepts the clipped candidate, so both
+      // strategies read 4.3 deg and the slide opens on `1.0x better` — correct
+      // arithmetic, and the exact opposite of the point. Measured ladder:
+      // 1.0 -> 1.0x, 1.2 -> 3.5x, 1.6 -> 5.9x, 2.0 -> 7.0x, 2.5 -> 7.9x.
+      k: 'boost', kind: 'range', label: 'Chroma boost', min: 1, max: 2.5, step: 0.01, value: 1.6,
       unit: 'x', fmt: (v) => v.toFixed(2),
       note: 'Push the source further out of gamut.',
     },
@@ -5577,7 +5642,10 @@ const SLIDE_GAIN = {
     {
       k: 'sub', kind: 'range', label: 'Map subsample', min: 1, max: 16, step: 1, value: 4,
       unit: 'x', fmt: (v) => `1/${v.toFixed(0)}`,
-      note: 'Quarter resolution is the common shipping choice. Push it to see the failure.',
+      note:
+        'Quarter resolution is the common shipping choice. Push it to see the failure. ' +
+        'These four scenes are synthetic and every one has hard edges a photograph does not, ' +
+        'so the error at any subsample above 1 is a worst case, not a typical figure.',
     },
     {
       k: 'stops', kind: 'range', label: 'Viewer headroom', min: 0, max: 4, step: 0.05, value: 2,
@@ -7021,9 +7089,9 @@ const deck = {
     try {
       this.live = s.mount(work, api) || {};
     } catch (e) {
-      console.error(`slide ${s.id} failed to mount`, e);
       work.append(h('p.note', `This concept failed to mount: ${e.message}`));
       this.live = {};
+      this.fault('mount', e);
     }
 
     const host = qs('#params');
@@ -7032,7 +7100,7 @@ const deck = {
         try {
           this.live.render?.(this.params, true);
         } catch (e) {
-          console.error(`slide ${s.id} render failed`, e);
+          this.fault('render', e);
         }
       });
     } else {
@@ -7044,7 +7112,7 @@ const deck = {
     try {
       this.live.render?.(this.params, false);
     } catch (e) {
-      console.error(`slide ${s.id} first render failed`, e);
+      this.fault('first render', e);
     }
 
     this.renderSlideCards();
@@ -7054,6 +7122,23 @@ const deck = {
     stage.removeAttribute('data-move');
     void stage.offsetWidth;
     stage.setAttribute('data-move', direction);
+  },
+
+  /**
+   * A slide that throws used to fail silently in the status bar: the console
+   * had the stack, the work area had a note, and the readouts kept showing the
+   * last values the dead slide managed to publish. A deck that looks healthy
+   * beside a dead concept is the worse of the two failures.
+   *
+   * Takes over the status bar rather than appending to it — a stale reading
+   * next to a fault is a reading nothing produced.
+   */
+  fault(stage, e) {
+    console.error(`slide ${this.current?.id} ${stage} failed`, e);
+    this.setStatus([
+      ['fault', stage, 'bad'],
+      ['reason', e?.message || String(e), 'bad'],
+    ]);
   },
 
   setStatus(rows) {

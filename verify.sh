@@ -163,8 +163,9 @@ cat <<'GAPS'
       fitted scale constant; the ladder is in changes/concepts/NOTES.md.
     · browser encoder behaviour on any engine but the measuring one. AVIF was
       not encodable there, so every optimizer figure excludes it.
-    · the ledger surfaces end to end — add, review through four grades,
-      export, reload, confirm the interval survived. changes/ledger task 7.
+    · the Import button's own click path. A native file picker cannot be
+      driven headlessly; the symbols and the rendered button were verified,
+      the picker was not. changes/ledger task 11.
     · that quarter-resolution gain maps are as bad as this deck's synthetic
       scenes suggest. They are a worst case. changes/concepts task 16.
 

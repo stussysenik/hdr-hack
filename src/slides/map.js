@@ -42,7 +42,12 @@ const SLIDE_MAP = {
       note: 'Which vertical slice of the colour volume the plot cuts.',
     },
     {
-      k: 'boost', kind: 'range', label: 'Chroma boost', min: 1, max: 2.5, step: 0.01, value: 1,
+      // 1.6, not 1.0. At boost 1 the excursion is small enough that the chroma
+      // search's JND early exit accepts the clipped candidate, so both
+      // strategies read 4.3 deg and the slide opens on `1.0x better` — correct
+      // arithmetic, and the exact opposite of the point. Measured ladder:
+      // 1.0 -> 1.0x, 1.2 -> 3.5x, 1.6 -> 5.9x, 2.0 -> 7.0x, 2.5 -> 7.9x.
+      k: 'boost', kind: 'range', label: 'Chroma boost', min: 1, max: 2.5, step: 0.01, value: 1.6,
       unit: 'x', fmt: (v) => v.toFixed(2),
       note: 'Push the source further out of gamut.',
     },

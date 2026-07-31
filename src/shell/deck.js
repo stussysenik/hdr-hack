@@ -101,9 +101,9 @@ const deck = {
     try {
       this.live = s.mount(work, api) || {};
     } catch (e) {
-      console.error(`slide ${s.id} failed to mount`, e);
       work.append(h('p.note', `This concept failed to mount: ${e.message}`));
       this.live = {};
+      this.fault('mount', e);
     }
 
     const host = qs('#params');
@@ -112,7 +112,7 @@ const deck = {
         try {
           this.live.render?.(this.params, true);
         } catch (e) {
-          console.error(`slide ${s.id} render failed`, e);
+          this.fault('render', e);
         }
       });
     } else {
@@ -124,7 +124,7 @@ const deck = {
     try {
       this.live.render?.(this.params, false);
     } catch (e) {
-      console.error(`slide ${s.id} first render failed`, e);
+      this.fault('first render', e);
     }
 
     this.renderSlideCards();
@@ -134,6 +134,23 @@ const deck = {
     stage.removeAttribute('data-move');
     void stage.offsetWidth;
     stage.setAttribute('data-move', direction);
+  },
+
+  /**
+   * A slide that throws used to fail silently in the status bar: the console
+   * had the stack, the work area had a note, and the readouts kept showing the
+   * last values the dead slide managed to publish. A deck that looks healthy
+   * beside a dead concept is the worse of the two failures.
+   *
+   * Takes over the status bar rather than appending to it — a stale reading
+   * next to a fault is a reading nothing produced.
+   */
+  fault(stage, e) {
+    console.error(`slide ${this.current?.id} ${stage} failed`, e);
+    this.setStatus([
+      ['fault', stage, 'bad'],
+      ['reason', e?.message || String(e), 'bad'],
+    ]);
   },
 
   setStatus(rows) {

@@ -33,16 +33,17 @@ accepts every control input, and tears down without stranding the deck.
 
 ## Open
 
-- [ ] 8. The slide boundary is convention, not a gate. Add a lint to
-      `verify.sh`: no file in `src/slides/` may reference `#bar`, `#rail`,
-      `#status` or `#inspector` by selector. One grep.
-- [ ] 9. `deck.render` catches a slide's mount/render failure and prints a note
-      into the work area, but the failure is only visible in the console. The
-      caught error should also land in the status bar, or the deck looks fine
-      while a concept is silently dead.
-- [ ] 10. Slide parameter state is rebuilt on every visit by design (a slide is
-      an argument; re-entering restates it). Confirm this is wanted before
-      anyone "fixes" it into persistence — it is a decision, not an oversight.
+- [x] 8. `bounds` gate in `verify.sh` — no file in `src/slides/` may name
+      `#bar`, `#rail`, `#status` or `#inspector`. One grep, passing.
+- [x] 9. `deck.fault(stage, e)` takes over the status bar on a caught mount,
+      render or first-render failure, printing `fault` and `reason` marked
+      `bad`. Appending would have left the dead slide's last readings beside
+      the error, and a stale reading next to a fault is a reading nothing
+      produced. All three catch sites now route through it.
+- [x] 10. Recorded as a decision in `proposal.md` under Non-goals, so it is
+      spec rather than an unlabelled behaviour a future pass could "fix".
+      Open to the owner's veto; the code comment at `deck.js:85` says the same
+      thing at the site.
 
 ## Owner
 

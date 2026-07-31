@@ -54,3 +54,7 @@ convention, not by a gate — see task 8.
 - No responsive design below 860px beyond hiding the inspector. This is a tool
   surface, not a marketing page.
 - No theming. One theme, dark, tuned once.
+- **No persisted slide parameters.** State is rebuilt on every visit. A slide
+  is an argument, and re-entering one should restate it from the start rather
+  than resume someone's half-finished experiment. This is a decision, not an
+  oversight: `deck` task 10.

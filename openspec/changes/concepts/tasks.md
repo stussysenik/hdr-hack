@@ -59,22 +59,42 @@ every control to min/max/mid.
 
 ## Open
 
-- [ ] 16. **Synthetic scenes are a pathological input for slide 08.** At the
+- [x] 16. **Synthetic scenes are a pathological input for slide 08.** At the
       default subsample of 4, p99.9 error reads 204% (Sunset), 103% (Neon),
       1255% (Window), 81% (Chrome). The maths is right — the fix in task 8
       brought subsample-1 to 2.4% — but every scene has hard edges that real
       photographs do not, so the default state makes a technique that works
-      well in practice look broken. Options: add a soft-falloff fifth scene as
-      the default for this slide; or keep it and add a caption naming the
-      scenes as worst cases. Do not tune the numbers.
-- [ ] 17. Slide 05 at the default chroma boost of 1.0 reads `1.0x better` —
+      well in practice look broken. **Resolved by naming it, not by tuning
+      it:** the subsample control's note now states that all four scenes are
+      synthetic, that every one carries hard edges a photograph does not, and
+      that any error above subsample 1 is therefore a ceiling rather than a
+      typical figure. A soft-falloff fifth scene was the alternative and was
+      rejected — it would make the demo agree with the reader's intuition by
+      changing the input, which is the failure this deck exists to argue
+      against. The numbers are untouched.
+- [x] 17. Slide 05 at the default chroma boost of 1.0 reads `1.0x better` —
       clip and map tie at 4.3 deg, because at small excursions the JND early
       exit accepts the clipped candidate. Correct behaviour, bad first
-      impression. Consider defaulting boost to ~1.6, where the difference is
-      real and visible.
-- [ ] 18. Slide 01's headroom `floor` of 2 stops is asserted, not derived. It
-      is labelled as a conservative floor, which is honest, but the number came
-      from judgement. Either cite a source or widen the wording.
+      impression. **Default is now 1.6.** The slide's measurement loop was
+      replayed in node over the same kernel functions and reproduced both
+      figures already on record exactly — 1.0 gives the tie at 4.3 deg, 2.0
+      gives 7.0x — so the ladder below is trustworthy:
+
+      | boost | out of gamut | clip | map | ratio |
+      |---|---|---|---|---|
+      | 1.00 | 37.4% | 4.3 deg | 4.3 deg | 1.0x |
+      | 1.20 | 52.3% | 4.2 deg | 1.2 deg | 3.5x |
+      | 1.60 | 75.6% | 5.9 deg | 1.0 deg | **5.9x** |
+      | 2.00 | 81.4% | 7.4 deg | 1.1 deg | 7.0x |
+      | 2.50 | 85.0% | 9.2 deg | 1.2 deg | 7.9x |
+- [x] 18. Slide 01's headroom `floor` of 2 stops is asserted, not derived.
+      **Wording widened, because there is no source to cite:** Media Queries
+      Level 5 defines `dynamic-range: high` by qualities — "high peak
+      brightness", "high contrast ratio" — and attaches no number to either.
+      `display.js` now says two stops is a judgement chosen to sit below every
+      panel seen to answer `high`, and slide 01 reads "a conservative guess,
+      not a reading". The manual probe on slide 03 stays the way it is replaced
+      by something measured.
 - [ ] 19. No slide has been checked on an actual HDR display. Every reading in
       this file was taken on a panel reporting `dynamic-range: standard`, so
       the entire HDR-present code path — slide 01's swatch seam, the headroom

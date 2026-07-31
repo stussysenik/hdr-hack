@@ -139,9 +139,15 @@ export function estimateHeadroom(probe) {
     return { stops: Math.log2(Math.max(1, screen.highDynamicRangeHeadroom)), source: 'api' };
   }
   if (probe.dynamicRange === true) {
-    // The floor implied by the media query: to answer `high` a display must
-    // clear SDR reference by a meaningful margin. Two stops is conservative
-    // against every panel currently shipping that answers true.
+    // Two stops is a *judgement*, not a derivation, and saying otherwise would
+    // be the one thing this deck is built to avoid. Media Queries Level 5
+    // defines `dynamic-range: high` by qualities — "high peak brightness" and
+    // "high contrast ratio" — and attaches no number to either, so there is no
+    // threshold to cite. Two is chosen to sit below every panel the author has
+    // seen answer `high`, which makes it a conservative guess rather than a
+    // bound. The `floor` label on slide 01 exists so a reader never mistakes
+    // this for a reading; the manual probe on slide 03 is how it gets replaced
+    // by something measured.
     return { stops: 2, source: 'floor' };
   }
   if (probe.dynamicRange === false) return { stops: 0, source: 'query' };

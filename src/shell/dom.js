@@ -202,6 +202,27 @@ function closeModal() {
 const modalOpen = () => !qs('#modal').hidden;
 
 /** Trigger a download of an in-memory string. No server, no network. */
+/**
+ * The other direction. `FileReader` rather than `File.text()` because the
+ * latter is a promise on a `file://` origin in one engine and undefined in
+ * another; the reader is older and works in both.
+ *
+ * The input is never attached to the document — it does not need to be for
+ * `click()` to open the picker, and an unattached node cannot be styled into
+ * the layout by accident.
+ */
+function loadText(accept, onText) {
+  const input = h('input', { type: 'file', accept });
+  input.addEventListener('change', () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.addEventListener('load', () => onText(String(reader.result)));
+    reader.readAsText(file);
+  });
+  input.click();
+}
+
 function saveText(filename, text, mime = 'application/json') {
   const url = URL.createObjectURL(new Blob([text], { type: mime }));
   const a = h('a', { href: url, download: filename });
