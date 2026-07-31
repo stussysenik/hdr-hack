@@ -1,0 +1,52 @@
+{
+  // The lint gate. Run it with `node lint.mjs`, never `npx oxlint` directly —
+  // the wrapper builds dist/.weld.js first and maps diagnostics back to src/.
+  //
+  // Every entry below that departs from oxlint's default carries the reason on
+  // the line above it. A rule turned off without one is drift.
+  "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
+  "env": { "browser": true, "es2024": true },
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
+  "rules": {
+    // `== null` is the deliberate idiom for "null or undefined" and every one
+    // of the 18 sites is a formatter guarding a missing reading. `=== null`
+    // would change behaviour; this narrows the rule instead of suppressing it.
+    "eqeqeq": ["error", "always", { "null": "ignore" }],
+
+    // 20 of 24 hits were a `(w, h)` width/height parameter shadowing `h`, the
+    // hyperscript builder in src/shell/dom.js. `(w, h)` is the correct name for
+    // a raster signature and the builder is the outlier. Residual risk, named:
+    // a function taking `(w, h)` cannot also call `h()` to build DOM. None do.
+    "no-shadow": "off",
+
+    // `_timer`, `_scratch`, `_ro` mark private fields by convention, used
+    // consistently in raster.js and store.js. JS has no other marker short of
+    // `#private`, which cannot be read from the console — and the console is
+    // this artifact's documented hack surface.
+    "no-underscore-dangle": "off",
+
+    // The optimizer and cost slides await encodes in sequence on purpose.
+    // Parallel encodes contend for the same canvas and the same CPU, which is
+    // exactly the quantity slide 11 is measuring.
+    "no-await-in-loop": "off",
+
+    // Every hit is a helper defined inside the test that uses it. Hoisting them
+    // to module scope would put eight single-use lambdas above 500 lines of
+    // tests to save allocations in a suite that runs in 100 ms.
+    "unicorn/consistent-function-scoping": "off",
+
+    "no-unused-vars": "error",
+    "no-var": "error",
+    "prefer-const": "error"
+  },
+  "overrides": [
+    {
+      "files": ["forge.mjs", "serve.mjs", "lint.mjs", "test/**/*.js"],
+      "env": { "node": true, "browser": false }
+    }
+  ]
+}

@@ -62,7 +62,7 @@ const SLIDE_OPTIMIZE = {
     },
     {
       kind: 'button', icon: 'play', label: 'Run again',
-      act: () => optRun(true),
+      act: () => optRun(),
     },
   ],
 
@@ -140,7 +140,7 @@ const SLIDE_OPTIMIZE = {
     optLoadFile = (file) => {
       const url = URL.createObjectURL(file);
       const im = new Image();
-      im.onload = () => {
+      im.addEventListener('load', () => {
         // Cap the analysis size. A 6000px phone photo would take a minute to
         // run seven qualities across three formats and prove nothing extra.
         const scale = Math.min(1, 640 / Math.max(im.width, im.height));
@@ -153,17 +153,17 @@ const SLIDE_OPTIMIZE = {
         g.drawImage(im, 0, 0, W, H);
         srcImage = { img: g.getImageData(0, 0, W, H), name: `${file.name} · ${W}x${H}` };
         URL.revokeObjectURL(url);
-        optRun(true);
-      };
-      im.onerror = () => {
+        optRun();
+      });
+      im.addEventListener('error', () => {
         URL.revokeObjectURL(url);
         progress.textContent = 'That file did not decode.';
-      };
+      });
       im.src = url;
     };
 
     /** The measurement loop. Async, cancellable, and it reports as it goes. */
-    optRun = async (force) => {
+    optRun = async () => {
       const mine = ++token;
       const source = srcImage || sceneImage();
       sourceName = source.name;
@@ -270,7 +270,7 @@ const SLIDE_OPTIMIZE = {
       ]);
     }
 
-    optRun(true);
+    optRun();
 
     return {
       render(params) {
@@ -278,7 +278,7 @@ const SLIDE_OPTIMIZE = {
         // Only the source and the budget change what has to be recomputed.
         // The budget is free — it reads the results already measured.
         const sceneChanged = !srcImage && sourceName && !sourceName.startsWith(SCENES[P.scene].label);
-        if (sceneChanged) optRun(true);
+        if (sceneChanged) optRun();
         else {
           plot.render();
           report();

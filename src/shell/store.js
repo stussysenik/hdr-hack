@@ -49,7 +49,7 @@ const store = {
     try {
       localStorage.setItem(STORE_KEY, text);
       return true;
-    } catch (e) {
+    } catch {
       // Quota is the realistic failure once a deck accumulates history.
       this.durable = false;
       this.reason = 'quota exceeded';

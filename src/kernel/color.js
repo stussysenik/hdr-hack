@@ -56,10 +56,6 @@ export function clamp(x, lo = 0, hi = 1) {
   return x < lo ? lo : x > hi ? hi : x;
 }
 
-export function lerp(a, b, t) {
-  return a + (b - a) * t;
-}
-
 // ---------------------------------------------------------------------------
 // Primaries. A colour space is three chromaticities plus a white point.
 // From those five xy pairs the RGB<->XYZ matrix is derived, not hardcoded.
@@ -137,9 +133,6 @@ export function linearToSrgb(c) {
   const a = Math.abs(c);
   return s * (a <= 0.0031308 ? a * 12.92 : 1.055 * Math.pow(a, 1 / 2.4) - 0.055);
 }
-
-export const srgbToLinear3 = (v) => v.map(srgbToLinear);
-export const linearToSrgb3 = (v) => v.map(linearToSrgb);
 
 // ---------------------------------------------------------------------------
 // OKLab. Ottosson's fit: XYZ -> LMS cone response -> cube root -> a rotation.

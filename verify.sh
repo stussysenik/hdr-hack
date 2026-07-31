@@ -85,6 +85,17 @@ else
   pass "bounds — no slide reaches into the shell"
 fi
 
+# ------------------------------------------------------------------ lint ---
+# oxlint over the welded scope, not over src/ file-by-file — see lint.mjs for
+# why. Exit 2 means the linter could not be fetched, which is a SKIP and not a
+# pass; a gate that goes quiet when it cannot run is a gate that lies.
+LINT=$(node lint.mjs 2>&1)
+case $? in
+  0) pass "lint — oxlint clean over the weld" ;;
+  2) printf '  \033[33mSKIP\033[0m  lint — oxlint unreachable (offline)\n' ;;
+  *) fail "lint — oxlint diagnostics"; printf '%s\n' "$LINT" | head -20 ;;
+esac
+
 # ------------------------------------------------------------------ deps ---
 if [ -f package.json ] && grep -q '"dependencies"' package.json; then
   fail "deps — package.json declares dependencies"
@@ -108,6 +119,17 @@ if [ -f dist/hdr.html ]; then
     pass "self-measurement — reports ${ACTUAL} B, is ${ACTUAL} B"
   else
     fail "self-measurement — reports $((10#${STAMP:-0})) B, is ${ACTUAL} B"
+  fi
+
+  # Budget derived, not invented: slide 12's closing claim is that the whole
+  # application is smaller than one photograph, measured live against a 4 MP
+  # JPEG at 563 KB. Half of that keeps the claim true by a factor of two rather
+  # than by a hair, and leaves room for roughly three more concepts.
+  BUDGET=288256
+  if [ "$ACTUAL" -le "$BUDGET" ]; then
+    pass "size — $((ACTUAL / 1024)) KB of a $((BUDGET / 1024)) KB budget"
+  else
+    fail "size — $((ACTUAL / 1024)) KB, over the $((BUDGET / 1024)) KB budget"
   fi
 
   # Re-check the artifact on disk, independently of the build that made it.

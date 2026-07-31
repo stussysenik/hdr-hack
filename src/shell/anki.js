@@ -299,7 +299,7 @@ function openLedger() {
   const rows = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } });
   const drawRows = () => {
     clear(rows);
-    const sorted = [...ledger.cards].sort((a, b) => a.slide.localeCompare(b.slide) || a.due - b.due);
+    const sorted = ledger.cards.toSorted((a, b) => a.slide.localeCompare(b.slide) || a.due - b.due);
     if (!sorted.length) {
       rows.append(h('div.empty', 'Zero cards.'));
       return;

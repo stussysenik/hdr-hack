@@ -142,51 +142,6 @@ function floatToImageData(buf, w, h, opts = {}) {
   return out;
 }
 
-/** Decode an 8-bit sRGB ImageData into a linear float buffer. */
-function imageDataToFloat(img) {
-  const n = img.width * img.height;
-  const out = new Float32Array(n * 3);
-  const d = img.data;
-  for (let i = 0, p = 0, q = 0; i < n; i++, p += 3, q += 4) {
-    out[p] = srgbToLinear(d[q] / 255);
-    out[p + 1] = srgbToLinear(d[q + 1] / 255);
-    out[p + 2] = srgbToLinear(d[q + 2] / 255);
-  }
-  return out;
-}
-
-/** Nearest-neighbour downsample of a float buffer. Used by the gain map slide. */
-function downsampleFloat(buf, w, h, factor) {
-  const nw = Math.max(1, Math.ceil(w / factor));
-  const nh = Math.max(1, Math.ceil(h / factor));
-  const out = new Float32Array(nw * nh * 3);
-  for (let y = 0; y < nh; y++) {
-    for (let x = 0; x < nw; x++) {
-      // Box average, not point sample: a point sample of a specular highlight
-      // either keeps all of it or none, and the resulting map flickers.
-      let r = 0, g = 0, b = 0, n = 0;
-      for (let j = 0; j < factor; j++) {
-        const sy = y * factor + j;
-        if (sy >= h) break;
-        for (let i = 0; i < factor; i++) {
-          const sx = x * factor + i;
-          if (sx >= w) break;
-          const p = (sy * w + sx) * 3;
-          r += buf[p];
-          g += buf[p + 1];
-          b += buf[p + 2];
-          n++;
-        }
-      }
-      const q = (y * nw + x) * 3;
-      out[q] = r / n;
-      out[q + 1] = g / n;
-      out[q + 2] = b / n;
-    }
-  }
-  return { buf: out, w: nw, h: nh };
-}
-
 /** Bilinear upsample of a single-channel 8-bit map back to full resolution. */
 function upsampleGain(map, mw, mh, w, h) {
   const out = new Float32Array(w * h);

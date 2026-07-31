@@ -58,7 +58,10 @@ function boot() {
     // pixels
     TONE_OPERATORS, toneApply, exposure, renderScene, sceneStats, SCENES,
     gainEncode, gainDecode, gainWeight, gainCost,
-    psnr, ssim, butteraugliLite, knee,
+    psnr, ssim, butteraugliLite, knee, efficiency,
+    // Formatters, so a kernel result can be pasted somewhere that wants a
+    // colour rather than three floats.
+    hex, cssColor,
     // machine
     probeDisplay, estimateHeadroom, display: () => DISPLAY,
     // shell

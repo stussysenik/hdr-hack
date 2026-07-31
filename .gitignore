@@ -8,3 +8,5 @@ package-lock.json
 
 # oxlint's npx cache never lands in-tree, but its report redirect might.
 *.log
+dist/.weld.js
+dist/.weld.json

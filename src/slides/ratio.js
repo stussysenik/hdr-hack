@@ -110,7 +110,6 @@ const SLIDE_RATIO = {
 };
 
 function ratioDrawPlot(p, P) {
-  const maxNits = Math.max(P.peak, 1200);
   p.scales({ xmin: 0, xmax: 1, ymin: 0.05, ymax: 10000, ylog: true });
 
   p.grid({

@@ -4,6 +4,12 @@
  *
  *   node forge.mjs            -> dist/hdr.html
  *   node forge.mjs --quiet    -> same, no size table
+ *   node forge.mjs --emit-js  -> also dist/.weld.js, the welded scope alone
+ *
+ * `--emit-js` exists for the linter. Per-file linting of src/ is structurally
+ * wrong here: modules share one scope after welding, so a function defined in
+ * raster.js and called from slides/gain.js reads as dead code in both. The
+ * weld is the program, so the weld is the unit of analysis. See lint.mjs.
  *
  * Zero dependencies. `node:fs` and `node:path`, nothing else, ever. The whole
  * point of the artifact is that it needs nothing; a build step that needs 400
@@ -73,6 +79,7 @@ function weld() {
   const seen = new Map();
   const parts = [];
   const sizes = [];
+  const map = [];
 
   for (const file of MANIFEST) {
     let src;
@@ -99,12 +106,20 @@ function weld() {
       seen.set(name, [file, line]);
     }
 
+    // Import-stripping preserves line count — `$` in a /m regex does not eat
+    // the newline — but `.trim()` drops leading blank lines, so the shift is
+    // recorded rather than recomputed. lint.mjs maps weld lines back through
+    // this map; a second implementation of the transform would be a second
+    // source of truth for it.
     const welded = src.replace(IMPORT_LINE, '').replace(EXPORT_KEYWORD, '');
+    const trimmed = welded.trimStart();
+    const dropped = welded.slice(0, welded.length - trimmed.length).split('\n').length - 1;
     sizes.push([file, Buffer.byteLength(src), seen.size]);
     parts.push(`\n// ${'='.repeat(72)}\n// ${file}\n// ${'='.repeat(72)}\n${welded.trim()}\n`);
+    map.push([file, dropped]);
   }
 
-  return { js: parts.join('\n'), sizes, names: seen.size };
+  return { js: parts.join('\n'), sizes, names: seen.size, map };
 }
 
 function fail(msg) {
@@ -136,7 +151,7 @@ function assertSelfContained(html) {
   }
 }
 
-const { js, sizes, names } = weld();
+const { js, sizes, names, map } = weld();
 const css = read('src/shell/shell.css');
 const shell = read('src/shell/shell.html');
 
@@ -163,6 +178,10 @@ if (Buffer.byteLength(html) !== bytes) fail('self-measurement patch changed the 
 
 mkdirSync(join(ROOT, 'dist'), { recursive: true });
 writeFileSync(join(ROOT, 'dist/hdr.html'), html);
+if (process.argv.includes('--emit-js')) {
+  writeFileSync(join(ROOT, 'dist/.weld.js'), js);
+  writeFileSync(join(ROOT, 'dist/.weld.json'), JSON.stringify(map));
+}
 if (!process.argv.includes('--quiet')) {
   const w = Math.max(...sizes.map(([f]) => f.length));
   console.log('');

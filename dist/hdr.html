@@ -871,9 +871,9 @@ html[data-boot="ready"] #app { animation: fade 220ms var(--ease); }
 'use strict';
 
 /** Build facts, injected by the forge. Fixed-width so patching cannot resize the file. */
-const FORGE_BYTES = parseInt('000262656', 10) || null;
+const FORGE_BYTES = parseInt('000261197', 10) || null;
 const FORGE_MODULES = 27;
-const FORGE_NAMES = 195;
+const FORGE_NAMES = 188;
 const FORGE_DEPS = 0;
 
 
@@ -936,10 +936,6 @@ function inv3(m) {
 
 function clamp(x, lo = 0, hi = 1) {
   return x < lo ? lo : x > hi ? hi : x;
-}
-
-function lerp(a, b, t) {
-  return a + (b - a) * t;
 }
 
 // ---------------------------------------------------------------------------
@@ -1019,9 +1015,6 @@ function linearToSrgb(c) {
   const a = Math.abs(c);
   return s * (a <= 0.0031308 ? a * 12.92 : 1.055 * Math.pow(a, 1 / 2.4) - 0.055);
 }
-
-const srgbToLinear3 = (v) => v.map(srgbToLinear);
-const linearToSrgb3 = (v) => v.map(linearToSrgb);
 
 // ---------------------------------------------------------------------------
 // OKLab. Ottosson's fit: XYZ -> LMS cone response -> cube root -> a rotation.
@@ -1997,8 +1990,9 @@ const LEARN_STEPS = [1, 10];
 const GRADUATE_DAYS = 1;
 const EASY_GRADUATE_DAYS = 4;
 
-/** Card lifecycle. `new` -> `learning` -> `review`, with `relearn` on a lapse. */
-const STATES = ['new', 'learning', 'review', 'relearn'];
+// Card lifecycle: `new` -> `learning` -> `review`, with `relearn` on a lapse.
+// Held as a comment rather than an exported array because nothing iterates the
+// set — every site compares one state by name.
 
 /** Grades, in the order they appear on the answer bar. */
 const GRADES = {
@@ -2163,7 +2157,10 @@ function counts(cards, now) {
   let n = 0, l = 0, r = 0;
   for (const c of cards) {
     if (c.state === 'new') n++;
-    else if (c.due <= now) (c.state === 'review' ? r++ : l++);
+    else if (c.due <= now) {
+      if (c.state === 'review') r++;
+      else l++;
+    }
   }
   return { new: n, learning: l, review: r, due: l + r, total: cards.length };
 }
@@ -2187,7 +2184,7 @@ function retention(cards) {
 
 /** Cards coming due per day for the next `days` days. Drives the forecast bar. */
 function forecast(cards, now, days = 21) {
-  const out = new Array(days).fill(0);
+  const out = Array.from({ length: days }, () => 0);
   for (const c of cards) {
     if (c.state === 'new') continue;
     const d = Math.floor((c.due - now) / DAY);
@@ -2505,26 +2502,6 @@ const fmtStops = (v) => (v == null || !isFinite(v) ? '—' : `${v >= 0 ? '+' : '
 /** Nits, rounded to a precision the eye could conceivably distinguish. */
 const fmtNits = (v) => (v >= 1000 ? `${(v / 1000).toFixed(2)}k` : v >= 10 ? v.toFixed(0) : v.toFixed(2));
 
-/**
- * Coalesce repeated calls into one per animation frame.
- * A range input fires on every pointer move — at 120Hz on a trackpad that is
- * far more often than a frame can be painted, and rendering each one turns a
- * drag into a queue.
- */
-function perFrame(fn) {
-  let queued = false;
-  let lastArgs = null;
-  return (...args) => {
-    lastArgs = args;
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => {
-      queued = false;
-      fn(...lastArgs);
-    });
-  };
-}
-
 /** Copy text without the Clipboard API's permission prompt on file:// origins. */
 function copyText(text) {
   const ta = h('textarea', { value: text, style: { position: 'fixed', top: '-1000px', opacity: '0' } });
@@ -2575,6 +2552,10 @@ function openModal({ title, body, foot, wide = false, onClose = null }) {
 
   veil.hidden = false;
   modal.hidden = false;
+  // The veil is a single persistent node reused by every modal. Assignment
+  // replaces the handler; addEventListener would stack one per open, and the
+  // Nth close would fire N times.
+  // oxlint-disable-next-line unicorn/prefer-add-event-listener
   veil.onclick = closeModal;
 
   // Focus the first thing a keyboard user would want, not the close button.
@@ -2899,7 +2880,7 @@ class Plot {
   constructor(canvas, opts = {}) {
     this.c = canvas;
     this.g = canvas.getContext('2d');
-    this.pad = { l: 38, r: 10, t: 10, b: 22, ...(opts.pad || {}) };
+    this.pad = { l: 38, r: 10, t: 10, b: 22, ...opts.pad };
     this.w = 0;
     this.h = 0;
     this.dpr = 1;
@@ -3346,51 +3327,6 @@ function floatToImageData(buf, w, h, opts = {}) {
   return out;
 }
 
-/** Decode an 8-bit sRGB ImageData into a linear float buffer. */
-function imageDataToFloat(img) {
-  const n = img.width * img.height;
-  const out = new Float32Array(n * 3);
-  const d = img.data;
-  for (let i = 0, p = 0, q = 0; i < n; i++, p += 3, q += 4) {
-    out[p] = srgbToLinear(d[q] / 255);
-    out[p + 1] = srgbToLinear(d[q + 1] / 255);
-    out[p + 2] = srgbToLinear(d[q + 2] / 255);
-  }
-  return out;
-}
-
-/** Nearest-neighbour downsample of a float buffer. Used by the gain map slide. */
-function downsampleFloat(buf, w, h, factor) {
-  const nw = Math.max(1, Math.ceil(w / factor));
-  const nh = Math.max(1, Math.ceil(h / factor));
-  const out = new Float32Array(nw * nh * 3);
-  for (let y = 0; y < nh; y++) {
-    for (let x = 0; x < nw; x++) {
-      // Box average, not point sample: a point sample of a specular highlight
-      // either keeps all of it or none, and the resulting map flickers.
-      let r = 0, g = 0, b = 0, n = 0;
-      for (let j = 0; j < factor; j++) {
-        const sy = y * factor + j;
-        if (sy >= h) break;
-        for (let i = 0; i < factor; i++) {
-          const sx = x * factor + i;
-          if (sx >= w) break;
-          const p = (sy * w + sx) * 3;
-          r += buf[p];
-          g += buf[p + 1];
-          b += buf[p + 2];
-          n++;
-        }
-      }
-      const q = (y * nw + x) * 3;
-      out[q] = r / n;
-      out[q + 1] = g / n;
-      out[q + 2] = b / n;
-    }
-  }
-  return { buf: out, w: nw, h: nh };
-}
-
 /** Bilinear upsample of a single-channel 8-bit map back to full resolution. */
 function upsampleGain(map, mw, mh, w, h) {
   const out = new Float32Array(w * h);
@@ -3561,7 +3497,7 @@ const store = {
     try {
       localStorage.setItem(STORE_KEY, text);
       return true;
-    } catch (e) {
+    } catch {
       // Quota is the realistic failure once a deck accumulates history.
       this.durable = false;
       this.reason = 'quota exceeded';
@@ -3890,7 +3826,7 @@ function openLedger() {
   const rows = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } });
   const drawRows = () => {
     clear(rows);
-    const sorted = [...ledger.cards].sort((a, b) => a.slide.localeCompare(b.slide) || a.due - b.due);
+    const sorted = ledger.cards.toSorted((a, b) => a.slide.localeCompare(b.slide) || a.due - b.due);
     if (!sorted.length) {
       rows.append(h('div.empty', 'Zero cards.'));
       return;
@@ -4308,7 +4244,6 @@ const SLIDE_RATIO = {
 };
 
 function ratioDrawPlot(p, P) {
-  const maxNits = Math.max(P.peak, 1200);
   p.scales({ xmin: 0, xmax: 1, ymin: 0.05, ymax: 10000, ylog: true });
 
   p.grid({
@@ -6148,7 +6083,7 @@ const SLIDE_OPTIMIZE = {
     },
     {
       kind: 'button', icon: 'play', label: 'Run again',
-      act: () => optRun(true),
+      act: () => optRun(),
     },
   ],
 
@@ -6226,7 +6161,7 @@ const SLIDE_OPTIMIZE = {
     optLoadFile = (file) => {
       const url = URL.createObjectURL(file);
       const im = new Image();
-      im.onload = () => {
+      im.addEventListener('load', () => {
         // Cap the analysis size. A 6000px phone photo would take a minute to
         // run seven qualities across three formats and prove nothing extra.
         const scale = Math.min(1, 640 / Math.max(im.width, im.height));
@@ -6239,17 +6174,17 @@ const SLIDE_OPTIMIZE = {
         g.drawImage(im, 0, 0, W, H);
         srcImage = { img: g.getImageData(0, 0, W, H), name: `${file.name} · ${W}x${H}` };
         URL.revokeObjectURL(url);
-        optRun(true);
-      };
-      im.onerror = () => {
+        optRun();
+      });
+      im.addEventListener('error', () => {
         URL.revokeObjectURL(url);
         progress.textContent = 'That file did not decode.';
-      };
+      });
       im.src = url;
     };
 
     /** The measurement loop. Async, cancellable, and it reports as it goes. */
-    optRun = async (force) => {
+    optRun = async () => {
       const mine = ++token;
       const source = srcImage || sceneImage();
       sourceName = source.name;
@@ -6356,7 +6291,7 @@ const SLIDE_OPTIMIZE = {
       ]);
     }
 
-    optRun(true);
+    optRun();
 
     return {
       render(params) {
@@ -6364,7 +6299,7 @@ const SLIDE_OPTIMIZE = {
         // Only the source and the budget change what has to be recomputed.
         // The budget is free — it reads the results already measured.
         const sceneChanged = !srcImage && sourceName && !sourceName.startsWith(SCENES[P.scene].label);
-        if (sceneChanged) optRun(true);
+        if (sceneChanged) optRun();
         else {
           plot.render();
           report();
@@ -6624,6 +6559,9 @@ const SLIDE_COST = {
 
     function report() {
       const mbps = P.link;
+      // The rule guards against O(n·k) copying over large arrays. `measured`
+      // holds one row per encodable format, at most three.
+      // oxlint-disable-next-line oxc/no-map-spread
       const rows = measured.map((m) => {
         const transfer = (m.bytes * 8) / (mbps * 1e6) * 1000 * P.count;
         const decode = P.parallel ? m.ms * Math.max(1, P.count / 4) : m.ms * P.count;
@@ -7331,7 +7269,10 @@ function boot() {
     // pixels
     TONE_OPERATORS, toneApply, exposure, renderScene, sceneStats, SCENES,
     gainEncode, gainDecode, gainWeight, gainCost,
-    psnr, ssim, butteraugliLite, knee,
+    psnr, ssim, butteraugliLite, knee, efficiency,
+    // Formatters, so a kernel result can be pasted somewhere that wants a
+    // colour rather than three floats.
+    hex, cssColor,
     // machine
     probeDisplay, estimateHeadroom, display: () => DISPLAY,
     // shell

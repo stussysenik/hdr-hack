@@ -150,6 +150,9 @@ const SLIDE_COST = {
 
     function report() {
       const mbps = P.link;
+      // The rule guards against O(n·k) copying over large arrays. `measured`
+      // holds one row per encodable format, at most three.
+      // oxlint-disable-next-line oxc/no-map-spread
       const rows = measured.map((m) => {
         const transfer = (m.bytes * 8) / (mbps * 1e6) * 1000 * P.count;
         const decode = P.parallel ? m.ms * Math.max(1, P.count / 4) : m.ms * P.count;

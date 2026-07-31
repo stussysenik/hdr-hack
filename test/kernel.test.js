@@ -481,7 +481,7 @@ test('easy skips learning straight to a 4-day interval', () => {
 });
 
 test('review intervals grow by ease and ease responds to grades', () => {
-  let c = { ...newCard('a', 'f', 'b', 's', T0), state: 'review', interval: 10, ease: 2.5, reps: 3 };
+  const c = { ...newCard('a', 'f', 'b', 's', T0), state: 'review', interval: 10, ease: 2.5, reps: 3 };
   const good = grade(c, 'good', T0);
   assert.equal(good.interval, 25, '10 * 2.5');
   assert.equal(good.ease, 2.5, 'good does not move ease');

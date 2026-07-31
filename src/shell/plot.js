@@ -26,7 +26,7 @@ class Plot {
   constructor(canvas, opts = {}) {
     this.c = canvas;
     this.g = canvas.getContext('2d');
-    this.pad = { l: 38, r: 10, t: 10, b: 22, ...(opts.pad || {}) };
+    this.pad = { l: 38, r: 10, t: 10, b: 22, ...opts.pad };
     this.w = 0;
     this.h = 0;
     this.dpr = 1;

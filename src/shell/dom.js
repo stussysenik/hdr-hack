@@ -123,26 +123,6 @@ const fmtStops = (v) => (v == null || !isFinite(v) ? '—' : `${v >= 0 ? '+' : '
 /** Nits, rounded to a precision the eye could conceivably distinguish. */
 const fmtNits = (v) => (v >= 1000 ? `${(v / 1000).toFixed(2)}k` : v >= 10 ? v.toFixed(0) : v.toFixed(2));
 
-/**
- * Coalesce repeated calls into one per animation frame.
- * A range input fires on every pointer move — at 120Hz on a trackpad that is
- * far more often than a frame can be painted, and rendering each one turns a
- * drag into a queue.
- */
-function perFrame(fn) {
-  let queued = false;
-  let lastArgs = null;
-  return (...args) => {
-    lastArgs = args;
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => {
-      queued = false;
-      fn(...lastArgs);
-    });
-  };
-}
-
 /** Copy text without the Clipboard API's permission prompt on file:// origins. */
 function copyText(text) {
   const ta = h('textarea', { value: text, style: { position: 'fixed', top: '-1000px', opacity: '0' } });
@@ -193,6 +173,10 @@ function openModal({ title, body, foot, wide = false, onClose = null }) {
 
   veil.hidden = false;
   modal.hidden = false;
+  // The veil is a single persistent node reused by every modal. Assignment
+  // replaces the handler; addEventListener would stack one per open, and the
+  // Nth close would fire N times.
+  // oxlint-disable-next-line unicorn/prefer-add-event-listener
   veil.onclick = closeModal;
 
   // Focus the first thing a keyboard user would want, not the close button.

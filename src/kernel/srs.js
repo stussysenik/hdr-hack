@@ -29,8 +29,9 @@ export const LEARN_STEPS = [1, 10];
 export const GRADUATE_DAYS = 1;
 export const EASY_GRADUATE_DAYS = 4;
 
-/** Card lifecycle. `new` -> `learning` -> `review`, with `relearn` on a lapse. */
-export const STATES = ['new', 'learning', 'review', 'relearn'];
+// Card lifecycle: `new` -> `learning` -> `review`, with `relearn` on a lapse.
+// Held as a comment rather than an exported array because nothing iterates the
+// set — every site compares one state by name.
 
 /** Grades, in the order they appear on the answer bar. */
 export const GRADES = {
@@ -195,7 +196,10 @@ export function counts(cards, now) {
   let n = 0, l = 0, r = 0;
   for (const c of cards) {
     if (c.state === 'new') n++;
-    else if (c.due <= now) (c.state === 'review' ? r++ : l++);
+    else if (c.due <= now) {
+      if (c.state === 'review') r++;
+      else l++;
+    }
   }
   return { new: n, learning: l, review: r, due: l + r, total: cards.length };
 }
@@ -219,7 +223,7 @@ export function retention(cards) {
 
 /** Cards coming due per day for the next `days` days. Drives the forecast bar. */
 export function forecast(cards, now, days = 21) {
-  const out = new Array(days).fill(0);
+  const out = Array.from({ length: days }, () => 0);
   for (const c of cards) {
     if (c.state === 'new') continue;
     const d = Math.floor((c.due - now) / DAY);
