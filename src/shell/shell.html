@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-boot="pending">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>HDR HACK</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+
+<!--
+  One file. No build required to run it, no server, no network, no fonts,
+  no dependencies. Everything below this line was welded by forge.mjs from
+  src/ and is readable top to bottom: colour maths, then the shell, then one
+  module per concept.
+
+  View source is the documentation.
+-->
+
+<div id="app" aria-live="polite">
+
+  <header id="bar">
+    <div class="bar-left">
+      <span id="mark">HDR<b>HACK</b></span>
+      <span class="rule" role="presentation"></span>
+      <span id="pos" class="mono">00<i>/</i>00</span>
+      <span id="here">&nbsp;</span>
+    </div>
+    <div class="bar-right">
+      <button class="cmd" data-act="deck" title="Ledger — L">
+        <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="9" rx="1"/><path d="M2.5 6.5h11"/></svg>
+        <span>Ledger</span><em id="dueBadge" class="mono">0</em>
+      </button>
+      <button class="cmd" data-act="review" title="Review — R">
+        <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7"/><path d="M13.5 2.5v3h-3"/></svg>
+        <span>Review</span>
+      </button>
+      <button class="cmd" data-act="add" title="Add card — A">
+        <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>
+        <span>Card</span>
+      </button>
+      <button class="cmd" data-act="keys" title="Keys — ?">
+        <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="4.5" width="13" height="7" rx="1.5"/><path d="M4.5 7.5h0M7 7.5h0M9.5 7.5h0M5 9.5h6"/></svg>
+        <span>Keys</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="rail" role="tablist" aria-label="Concepts"></div>
+
+  <main id="stage">
+    <div id="head">
+      <h1 id="title">&nbsp;</h1>
+      <p id="claim">&nbsp;</p>
+    </div>
+    <div id="work"></div>
+  </main>
+
+  <aside id="inspector">
+    <div class="pane-title"><span>Controls</span><em id="paramCount" class="mono">0</em></div>
+    <div id="params"></div>
+    <div class="pane-title"><span>Cards</span><em id="cardCount" class="mono">0</em></div>
+    <div id="slideCards"></div>
+  </aside>
+
+  <footer id="status">
+    <div id="readouts"></div>
+    <div id="progress" role="presentation"><i></i></div>
+  </footer>
+
+</div>
+
+<div id="veil" hidden></div>
+<div id="modal" hidden role="dialog" aria-modal="true"></div>
+
+<noscript>
+  <p style="padding:24px;font:14px system-ui;color:#e6e6e8">
+    This applet is a program, not a document. It needs script execution.
+  </p>
+</noscript>
+
+<script>
+/*
+ * Welded by forge.mjs. Module boundaries are marked by banner comments.
+ * Everything shares one scope — that constraint is enforced at build time,
+ * see forge.mjs `TOP_LEVEL_DECL`.
+ */
+(function () {
+'use strict';
+
+/** Build facts, injected by the forge. Fixed-width so patching cannot resize the file. */
+const FORGE_BYTES = parseInt('BYTES0000', 10) || null;
+const FORGE_MODULES = MODCOUNT;
+const FORGE_NAMES = NAMECOUNT;
+const FORGE_DEPS = 0;
+
+/*SCRIPT*/
+
+})();
+</script>
+</body>
+</html>

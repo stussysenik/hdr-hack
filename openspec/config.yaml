@@ -1,0 +1,65 @@
+schema: spec-driven
+
+context: |
+  hdr-hack — an interactive technical essay on HDR and real-world image
+  optimization, delivered as ONE self-contained HTML file that runs from a
+  double-click on any machine with a browser.
+
+  SOURCE OF TRUTH: read `DOCS/FACTORY.md` before acting — it holds the roles,
+  the records, the gates, and how the queue works. `CLAUDE.md` is the local
+  law; where the two disagree, CLAUDE.md wins and FACTORY.md is the bug.
+
+  THE THESIS, in one sentence: a complete instrument — colour kernel, twelve
+  interactive concepts, a spaced-repetition ledger — fits in one file with zero
+  dependencies, and "one binary runs anywhere" is a property a build gate
+  proves rather than a slogan a README asserts.
+
+  Tech stack, and the constraints that are load-bearing:
+  - Plain ES modules in `src/`, welded by `forge.mjs` into `dist/hdr.html`.
+    Node builtins only. A dependency in the build would argue against the
+    output. This is not aesthetics; it is the product claim.
+  - `forge.mjs` strips `import` lines and the `export` keyword and concatenates
+    in a hand-ordered MANIFEST. All modules share ONE scope. Two modules may
+    not declare the same top-level name — enforced at build time, not hoped for.
+  - The artifact SHALL contain zero references off-machine. No `fetch`, no
+    `<link>`, no external `src`, no `@import`, no dynamic `import()`. Enforced
+    by `assertSelfContained` in forge.mjs; a violation fails the build.
+  - The kernel (`src/kernel/`) is pure: no DOM, no globals. It is proven by
+    `node --test test/`. Anything a slide claims about colour SHALL be pinned
+    by a kernel test or labelled an estimate.
+  - No browser is ever driven to judge a look. Chrome DevTools MCP is used only
+    to collect console errors and read measured values. Visual review is the
+    owner's, always.
+
+  Design law (from CLAUDE.md, restated because it gates every surface):
+  - Chrome is monochrome; one accent marks state only. 11/12/14px chrome type,
+    24px rows, 8px gutters, 1px hairlines, 2/4/6 radii.
+  - Chrome strings are a noun, a value, or a <=2-word command. The slide body
+    is editorial prose and is the ONE place a full sentence belongs.
+  - Every icon carries a text label. Every control shows the value it holds.
+  - 60/30/10: stage 60, inspector 30, rail plus status 10.
+
+  Roles (never mixed in one session):
+  - Teacher writes exactly one spec. Zero implementation code.
+  - Student implements exactly one approved change. Ambiguity in a spec is a
+    bug in the spec, filed in that change's NOTES.md, never improvised around.
+  - The owner holds product shape, look and feel, and every one-way door, and
+    is the only one who runs the visual gate.
+
+rules:
+  proposal:
+    - Include a "Non-goals" section
+    - One subsystem per change — decompose rather than bundle
+    - State the measurement that would falsify the change's central claim
+  specs:
+    - Every requirement testable by a script that exits non-zero, or explicitly
+      marked NOT PROVEN with the reason
+    - Colour maths requirements cite the standard they implement (IEC 61966-2-1,
+      SMPTE ST 2084, ITU-R BT.2100, ISO 21496-1, CSS Color 4) — a claim with no
+      reachable source is a defect, not a style problem
+    - No requirement may assert how something looks
+  tasks:
+    - Small, independently verifiable steps sized to one burst
+    - `[x]` means verified-and-wired, never merely written
+    - Record the measured number beside the checkbox when the task produced one
+    - Never commit or stage — the owner reviews and commits manually

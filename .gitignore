@@ -1,0 +1,10 @@
+# There are no dependencies. node_modules exists here only if something
+# violated that, and it must never reach a commit.
+node_modules/
+package-lock.json
+
+# macOS
+.DS_Store
+
+# oxlint's npx cache never lands in-tree, but its report redirect might.
+*.log
