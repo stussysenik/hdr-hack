@@ -202,21 +202,21 @@ function headroomDrawHist(p, buf, P) {
     pts.push([x0, bins[i]], [x1, bins[i]]);
   }
   p.line([[LO, 0], ...pts, [HI, 0]], {
-    color: 'rgba(92,200,255,0.85)',
+    color: withAlpha(INK.hot, 0.85),
     width: 1,
     close: true,
-    fill: 'rgba(92,200,255,0.13)',
+    fill: withAlpha(INK.hot, 0.13),
   });
 
-  p.vline(0, { color: 'rgba(242,242,245,0.5)', dash: null, label: 'white' });
-  p.vline(P.stops, { color: '#ff6b6b', label: `ceiling +${P.stops.toFixed(1)}` });
+  p.vline(0, { color: withAlpha(INK.t0, 0.5), dash: null, label: 'white' });
+  p.vline(P.stops, { color: INK.bad, label: `ceiling +${P.stops.toFixed(1)}` });
 
   // Shade what the display cannot reach.
   const g = p.g;
   const b = p.box;
   const x = Math.min(b.x + b.w, Math.max(b.x, p.X(P.stops)));
   g.save();
-  g.fillStyle = 'rgba(255,107,107,0.07)';
+  g.fillStyle = withAlpha(INK.bad, 0.07);
   g.fillRect(x, b.y, b.x + b.w - x, b.h);
   g.restore();
 

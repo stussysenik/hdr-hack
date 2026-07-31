@@ -13,27 +13,48 @@
    ========================================================================= */
 
 :root {
-  /* Surfaces, darkest to lightest. Value carries hierarchy; hairlines only
-     appear where a value step would be ambiguous. */
-  --v0: #08080a;
-  --v1: #0c0c0f;
-  --v2: #131317;
-  --v3: #1a1a1f;
-  --v4: #23232a;
-  --line: rgba(255, 255, 255, 0.068);
-  --line-2: rgba(255, 255, 255, 0.13);
+  /* THE PALETTE HAS ONE HOME AND THIS IS IT.
+     Canvas cannot read a custom property, so `ink.js` resolves this block once
+     at boot and every drawing surface reads it from there. A colour literal
+     anywhere else in src/ is a second copy, and `verify.sh` fails on one. */
 
-  --t0: #f2f2f5;
-  --t1: #9d9da6;
-  --t2: #61616b;
-  --t3: #3d3d45;
+  /* The neutral. Every hairline, scrim and shadow in the applet is this value
+     at some alpha — which is why the theme flips by changing one line here
+     rather than by finding every overlay. Space-separated for `rgb(… / a)`. */
+  --wash: 18 18 24;
+
+  /* Surfaces, ordered by prominence rather than by lightness: --v0 is the
+     ground and --v4 is the most raised. On a light surface that runs bright to
+     dim; the ordering, and therefore every rule below, is unchanged. */
+  --v0: #ffffff;
+  --v1: #f7f7f9;
+  --v2: #f0f0f3;
+  --v3: #e7e7eb;
+  --v4: #d9d9e0;
+  --line: rgb(var(--wash) / 0.10);
+  --line-2: rgb(var(--wash) / 0.18);
+
+  --t0: #16161c;
+  --t1: #545462;
+  --t2: #8c8c97;
+  --t3: #b8b8c1;
 
   /* State. One hue. Declared twice so a P3 display gets the wider version and
-     an sRGB display gets an exact fallback rather than a browser guess. */
-  --hot: #5cc8ff;
-  --hot-dim: rgba(92, 200, 255, 0.16);
-  --warn: #ffb454;
-  --bad: #ff6b6b;
+     an sRGB display gets an exact fallback rather than a browser guess.
+     On a white ground the accent has to carry contrast rather than glow, so
+     it sits at the dark end of the same hue the dark theme put at the light
+     end — same job, inverted value. */
+  --hot: #0a6ed1;
+  --hot-dim: rgba(10, 110, 209, 0.12);
+  --warn: #a35f00;
+  --warn-dim: rgba(163, 95, 0, 0.11);
+  --bad: #cc302a;
+  --bad-dim: rgba(204, 48, 42, 0.11);
+  /* Text laid on --hot itself. The only "reverse" value on the surface. */
+  --on-hot: #ffffff;
+  /* Scrollbar thumb under the pointer — one step past --v4, and the only
+     surface value that exists solely for a hover. */
+  --thumb-hi: #c6c6d0;
 
   --f-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --f-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
@@ -47,9 +68,9 @@
 
 @supports (color: color(display-p3 1 1 1)) {
   :root {
-    --hot: color(display-p3 0.36 0.78 1);
-    --warn: color(display-p3 1 0.71 0.33);
-    --bad: color(display-p3 1 0.42 0.42);
+    --hot: color(display-p3 0.11 0.42 0.8);
+    --warn: color(display-p3 0.6 0.37 0.02);
+    --bad: color(display-p3 0.76 0.19 0.17);
   }
 }
 
@@ -88,7 +109,7 @@ html, body {
   background-clip: content-box;
   border-radius: 6px;
 }
-*::-webkit-scrollbar-thumb:hover { background: #33333c; background-clip: content-box; }
+*::-webkit-scrollbar-thumb:hover { background: var(--thumb-hi); background-clip: content-box; }
 
 /* ---------------------------------------------------------------- layout */
 
@@ -183,7 +204,7 @@ html, body {
   font: 10px/15px var(--f-mono);
   text-align: center;
 }
-.cmd em[data-due="1"] { background: var(--hot); color: #04121a; }
+.cmd em[data-due="1"] { background: var(--hot); color: var(--on-hot); }
 
 .ico {
   width: 13px;
@@ -344,8 +365,8 @@ html, body {
   letter-spacing: 0.03em;
 }
 .cap .tag[data-state="hot"] { background: var(--hot-dim); color: var(--hot); }
-.cap .tag[data-state="bad"] { background: rgba(255, 107, 107, 0.16); color: var(--bad); }
-.cap .tag[data-state="warn"] { background: rgba(255, 180, 84, 0.15); color: var(--warn); }
+.cap .tag[data-state="bad"] { background: var(--bad-dim); color: var(--bad); }
+.cap .tag[data-state="warn"] { background: var(--warn-dim); color: var(--warn); }
 
 .split { display: grid; gap: 10px; min-height: 0; }
 .split.two { grid-template-columns: 1fr 1fr; }
@@ -475,7 +496,7 @@ input[type="range"]::-webkit-slider-thumb {
   border-radius: 3px;
   background: var(--t0);
   border: none;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 1px 3px rgb(var(--wash) / 0.28);
 }
 input[type="range"]::-moz-range-thumb {
   width: 11px; height: 11px; border-radius: 3px; background: var(--t0); border: none;
@@ -617,7 +638,7 @@ input[type="range"]:active::-webkit-slider-thumb { background: var(--hot); }
 #veil {
   position: fixed;
   inset: 0;
-  background: rgba(4, 4, 6, 0.72);
+  background: rgb(var(--wash) / 0.34);
   backdrop-filter: blur(3px);
   z-index: 40;
   animation: fade 140ms var(--ease);
@@ -637,7 +658,7 @@ input[type="range"]:active::-webkit-slider-thumb { background: var(--hot); }
   background: var(--v1);
   border: 1px solid var(--line-2);
   border-radius: 6px;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 24px 64px rgb(var(--wash) / 0.20);
   overflow: hidden;
   animation: pop 160ms var(--ease);
 }
@@ -691,7 +712,7 @@ input[type="range"]:active::-webkit-slider-thumb { background: var(--hot); }
   text-transform: uppercase;
 }
 .card-row .st[data-s="due"] { background: var(--hot-dim); color: var(--hot); }
-.card-row .st[data-s="new"] { background: rgba(255, 180, 84, 0.14); color: var(--warn); }
+.card-row .st[data-s="new"] { background: var(--warn-dim); color: var(--warn); }
 
 .empty {
   padding: 10px 2px;

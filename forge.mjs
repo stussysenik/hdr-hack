@@ -48,6 +48,7 @@ const MANIFEST = [
   'src/kernel/metric.js',
   'src/kernel/scene.js',
   'src/kernel/srs.js',
+  'src/shell/ink.js',
   'src/shell/display.js',
   'src/shell/dom.js',
   'src/shell/controls.js',

@@ -172,18 +172,18 @@ function toneDrawCurves(p, P) {
   // rather than in isolation.
   for (const [k, op] of Object.entries(TONE_OPERATORS)) {
     if (k === P.op) continue;
-    p.fn(op.fn, { color: 'rgba(157,157,166,0.28)', width: 1 });
+    p.fn(op.fn, { color: withAlpha(INK.t1, 0.28), width: 1 });
   }
-  p.fn(TONE_OPERATORS[P.op].fn, { color: '#5cc8ff', width: 2 });
+  p.fn(TONE_OPERATORS[P.op].fn, { color: INK.hot, width: 2 });
 
   // Identity, to show exactly where each curve departs from doing nothing.
-  p.fn((x) => Math.min(1.05, x), { color: 'rgba(242,242,245,0.2)', width: 1, dash: [3, 3] });
-  p.vline(1, { color: 'rgba(242,242,245,0.3)', dash: [2, 3], label: 'display white' });
+  p.fn((x) => Math.min(1.05, x), { color: withAlpha(INK.t0, 0.2), width: 1, dash: [3, 3] });
+  p.vline(1, { color: withAlpha(INK.t0, 0.3), dash: [2, 3], label: 'display white' });
 
   // The exposure the image is actually using, marked on the input axis.
   const k = Math.pow(2, P.ev);
   if (k > p.s.xmin && k < p.s.xmax) {
-    p.vline(k, { color: '#ffb454', dash: [2, 2], label: `1.0 lands at ${k.toFixed(2)}` });
+    p.vline(k, { color: INK.warn, dash: [2, 2], label: `1.0 lands at ${k.toFixed(2)}` });
   }
 
   p.frame();

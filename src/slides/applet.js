@@ -176,22 +176,22 @@ const SLIDE_APPLET = {
 
 function appletLine(what, why) {
   return h('div', { style: { display: 'flex', gap: '8px', alignItems: 'baseline' } }, [
-    h('span', { style: { color: '#5cc8ff', font: '11px ui-monospace, monospace' } }, '·'),
-    h('span', { style: { font: '11px -apple-system, system-ui, sans-serif', color: '#f2f2f5', flex: 'none' } }, what),
-    h('span', { style: { font: '10px ui-monospace, monospace', color: '#61616b' } }, why),
+    h('span', { style: { color: INK.hot, font: '11px ui-monospace, monospace' } }, '·'),
+    h('span', { style: { font: '11px -apple-system, system-ui, sans-serif', color: INK.t0, flex: 'none' } }, what),
+    h('span', { style: { font: '10px ui-monospace, monospace', color: INK.t2 } }, why),
   ]);
 }
 
 function appletDrawBar(p, photo) {
   const bytes = FORGE_BYTES || 0;
   if (!photo || !bytes) {
-    p.text('encoding', p.box.x + p.box.w / 2, p.box.y + p.box.h / 2, { color: '#3d3d45', align: 'center', size: 11 });
+    p.text('encoding', p.box.x + p.box.w / 2, p.box.y + p.box.h / 2, { color: INK.t3, align: 'center', size: 11 });
     return;
   }
 
   const rows = [
-    { label: 'This entire application', bytes, color: '#5cc8ff' },
-    { label: `One ${photo.mp.toFixed(1)} MP photo, JPEG q78`, bytes: photo.bytes, color: '#9d9da6' },
+    { label: 'This entire application', bytes, color: INK.hot },
+    { label: `One ${photo.mp.toFixed(1)} MP photo, JPEG q78`, bytes: photo.bytes, color: INK.t1 },
   ];
   const max = Math.max(...rows.map((r) => r.bytes)) * 1.02;
 
@@ -211,7 +211,7 @@ function appletDrawBar(p, photo) {
     g.fill();
     g.restore();
 
-    p.text(r.label, b.x, y - 7, { color: '#9d9da6', size: 10, mono: false });
+    p.text(r.label, b.x, y - 7, { color: INK.t1, size: 10, mono: false });
     p.text(fmtBytes(r.bytes), b.x + w + 8, y + hgt / 2, { color: r.color, size: 12 });
   });
 
@@ -222,6 +222,6 @@ function appletDrawBar(p, photo) {
       : `the program is ${(1 / ratio).toFixed(1)}x the size of one photograph — try a larger comparison`,
     b.x,
     b.y + b.h - 2,
-    { color: '#61616b', size: 10, mono: false },
+    { color: INK.t2, size: 10, mono: false },
   );
 }

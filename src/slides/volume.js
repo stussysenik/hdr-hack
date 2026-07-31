@@ -60,9 +60,9 @@ function volInside(pt, poly) {
 }
 
 const VOL_GAMUTS = [
-  { k: 'srgb', label: 'sRGB', color: '#f2f2f5' },
-  { k: 'p3', label: 'Display P3', color: '#5cc8ff' },
-  { k: 'rec2020', label: 'Rec.2020', color: '#ffb454' },
+  { k: 'srgb', label: 'sRGB', color: INK.t0 },
+  { k: 'p3', label: 'Display P3', color: INK.hot },
+  { k: 'rec2020', label: 'Rec.2020', color: INK.warn },
 ];
 
 const SLIDE_VOLUME = {
@@ -211,7 +211,7 @@ function volDraw(p, P, cache, pick) {
     cache = null;
   }
 
-  p.line([...VOL_LOCUS, VOL_LOCUS[0]], { color: 'rgba(255,255,255,0.34)', width: 1, close: true });
+  p.line([...VOL_LOCUS, VOL_LOCUS[0]], { color: INK.wash(0.34), width: 1, close: true });
 
   if (P.daylight) {
     // The CIE daylight locus: a cubic in x generating the D-series illuminants.
@@ -222,8 +222,8 @@ function volDraw(p, P, cache, pick) {
         : 0.237040 + 0.24748e3 / cct + 1.9018e6 / (cct * cct) - 2.0064e9 / cct ** 3;
       pts.push([x, -3.0 * x * x + 2.87 * x - 0.275]);
     }
-    p.line(pts, { color: 'rgba(255,255,255,0.45)', width: 1, dash: [3, 3] });
-    p.text('daylight 4000K-25000K', p.X(pts[0][0]) + 8, p.Y(pts[0][1]) + 2, { color: 'rgba(255,255,255,0.45)', size: 9 });
+    p.line(pts, { color: INK.wash(0.45), width: 1, dash: [3, 3] });
+    p.text('daylight 4000K-25000K', p.X(pts[0][0]) + 8, p.Y(pts[0][1]) + 2, { color: INK.wash(0.45), size: 9 });
   }
 
   for (const gm of VOL_GAMUTS) {
@@ -236,12 +236,12 @@ function volDraw(p, P, cache, pick) {
 
   // D65. Every space here shares it — the only reason the triangles are
   // directly comparable at all.
-  p.dots([[0.3127, 0.329]], { color: '#f2f2f5', r: 3.5, ring: true });
-  p.text('D65', p.X(0.3127) + 8, p.Y(0.329) + 1, { color: '#9d9da6', size: 9 });
+  p.dots([[0.3127, 0.329]], { color: INK.t0, r: 3.5, ring: true });
+  p.text('D65', p.X(0.3127) + 8, p.Y(0.329) + 1, { color: INK.t1, size: 9 });
 
   if (pick) {
-    p.dots([pick], { color: '#ff6b6b', r: 4.5, ring: true });
-    p.dots([pick], { color: '#ff6b6b', r: 1.5 });
+    p.dots([pick], { color: INK.bad, r: 4.5, ring: true });
+    p.dots([pick], { color: INK.bad, r: 1.5 });
   }
 
   p.frame();

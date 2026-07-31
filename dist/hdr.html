@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light">
 <title>HDR HACK</title>
 <style>/* =========================================================================
    SHELL — the chrome.
@@ -20,27 +20,48 @@
    ========================================================================= */
 
 :root {
-  /* Surfaces, darkest to lightest. Value carries hierarchy; hairlines only
-     appear where a value step would be ambiguous. */
-  --v0: #08080a;
-  --v1: #0c0c0f;
-  --v2: #131317;
-  --v3: #1a1a1f;
-  --v4: #23232a;
-  --line: rgba(255, 255, 255, 0.068);
-  --line-2: rgba(255, 255, 255, 0.13);
+  /* THE PALETTE HAS ONE HOME AND THIS IS IT.
+     Canvas cannot read a custom property, so `ink.js` resolves this block once
+     at boot and every drawing surface reads it from there. A colour literal
+     anywhere else in src/ is a second copy, and `verify.sh` fails on one. */
 
-  --t0: #f2f2f5;
-  --t1: #9d9da6;
-  --t2: #61616b;
-  --t3: #3d3d45;
+  /* The neutral. Every hairline, scrim and shadow in the applet is this value
+     at some alpha — which is why the theme flips by changing one line here
+     rather than by finding every overlay. Space-separated for `rgb(… / a)`. */
+  --wash: 18 18 24;
+
+  /* Surfaces, ordered by prominence rather than by lightness: --v0 is the
+     ground and --v4 is the most raised. On a light surface that runs bright to
+     dim; the ordering, and therefore every rule below, is unchanged. */
+  --v0: #ffffff;
+  --v1: #f7f7f9;
+  --v2: #f0f0f3;
+  --v3: #e7e7eb;
+  --v4: #d9d9e0;
+  --line: rgb(var(--wash) / 0.10);
+  --line-2: rgb(var(--wash) / 0.18);
+
+  --t0: #16161c;
+  --t1: #545462;
+  --t2: #8c8c97;
+  --t3: #b8b8c1;
 
   /* State. One hue. Declared twice so a P3 display gets the wider version and
-     an sRGB display gets an exact fallback rather than a browser guess. */
-  --hot: #5cc8ff;
-  --hot-dim: rgba(92, 200, 255, 0.16);
-  --warn: #ffb454;
-  --bad: #ff6b6b;
+     an sRGB display gets an exact fallback rather than a browser guess.
+     On a white ground the accent has to carry contrast rather than glow, so
+     it sits at the dark end of the same hue the dark theme put at the light
+     end — same job, inverted value. */
+  --hot: #0a6ed1;
+  --hot-dim: rgba(10, 110, 209, 0.12);
+  --warn: #a35f00;
+  --warn-dim: rgba(163, 95, 0, 0.11);
+  --bad: #cc302a;
+  --bad-dim: rgba(204, 48, 42, 0.11);
+  /* Text laid on --hot itself. The only "reverse" value on the surface. */
+  --on-hot: #ffffff;
+  /* Scrollbar thumb under the pointer — one step past --v4, and the only
+     surface value that exists solely for a hover. */
+  --thumb-hi: #c6c6d0;
 
   --f-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --f-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
@@ -54,9 +75,9 @@
 
 @supports (color: color(display-p3 1 1 1)) {
   :root {
-    --hot: color(display-p3 0.36 0.78 1);
-    --warn: color(display-p3 1 0.71 0.33);
-    --bad: color(display-p3 1 0.42 0.42);
+    --hot: color(display-p3 0.11 0.42 0.8);
+    --warn: color(display-p3 0.6 0.37 0.02);
+    --bad: color(display-p3 0.76 0.19 0.17);
   }
 }
 
@@ -95,7 +116,7 @@ html, body {
   background-clip: content-box;
   border-radius: 6px;
 }
-*::-webkit-scrollbar-thumb:hover { background: #33333c; background-clip: content-box; }
+*::-webkit-scrollbar-thumb:hover { background: var(--thumb-hi); background-clip: content-box; }
 
 /* ---------------------------------------------------------------- layout */
 
@@ -190,7 +211,7 @@ html, body {
   font: 10px/15px var(--f-mono);
   text-align: center;
 }
-.cmd em[data-due="1"] { background: var(--hot); color: #04121a; }
+.cmd em[data-due="1"] { background: var(--hot); color: var(--on-hot); }
 
 .ico {
   width: 13px;
@@ -351,8 +372,8 @@ html, body {
   letter-spacing: 0.03em;
 }
 .cap .tag[data-state="hot"] { background: var(--hot-dim); color: var(--hot); }
-.cap .tag[data-state="bad"] { background: rgba(255, 107, 107, 0.16); color: var(--bad); }
-.cap .tag[data-state="warn"] { background: rgba(255, 180, 84, 0.15); color: var(--warn); }
+.cap .tag[data-state="bad"] { background: var(--bad-dim); color: var(--bad); }
+.cap .tag[data-state="warn"] { background: var(--warn-dim); color: var(--warn); }
 
 .split { display: grid; gap: 10px; min-height: 0; }
 .split.two { grid-template-columns: 1fr 1fr; }
@@ -482,7 +503,7 @@ input[type="range"]::-webkit-slider-thumb {
   border-radius: 3px;
   background: var(--t0);
   border: none;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 1px 3px rgb(var(--wash) / 0.28);
 }
 input[type="range"]::-moz-range-thumb {
   width: 11px; height: 11px; border-radius: 3px; background: var(--t0); border: none;
@@ -624,7 +645,7 @@ input[type="range"]:active::-webkit-slider-thumb { background: var(--hot); }
 #veil {
   position: fixed;
   inset: 0;
-  background: rgba(4, 4, 6, 0.72);
+  background: rgb(var(--wash) / 0.34);
   backdrop-filter: blur(3px);
   z-index: 40;
   animation: fade 140ms var(--ease);
@@ -644,7 +665,7 @@ input[type="range"]:active::-webkit-slider-thumb { background: var(--hot); }
   background: var(--v1);
   border: 1px solid var(--line-2);
   border-radius: 6px;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 24px 64px rgb(var(--wash) / 0.20);
   overflow: hidden;
   animation: pop 160ms var(--ease);
 }
@@ -698,7 +719,7 @@ input[type="range"]:active::-webkit-slider-thumb { background: var(--hot); }
   text-transform: uppercase;
 }
 .card-row .st[data-s="due"] { background: var(--hot-dim); color: var(--hot); }
-.card-row .st[data-s="new"] { background: rgba(255, 180, 84, 0.14); color: var(--warn); }
+.card-row .st[data-s="new"] { background: var(--warn-dim); color: var(--warn); }
 
 .empty {
   padding: 10px 2px;
@@ -856,7 +877,7 @@ html[data-boot="ready"] #app { animation: fade 220ms var(--ease); }
 <div id="modal" hidden role="dialog" aria-modal="true"></div>
 
 <noscript>
-  <p style="padding:24px;font:14px system-ui;color:#e6e6e8">
+  <p style="padding:24px;font:14px system-ui;color:#16161c">
     This applet is a program, not a document. It needs script execution.
   </p>
 </noscript>
@@ -871,9 +892,9 @@ html[data-boot="ready"] #app { animation: fade 220ms var(--ease); }
 'use strict';
 
 /** Build facts, injected by the forge. Fixed-width so patching cannot resize the file. */
-const FORGE_BYTES = parseInt('000265360', 10) || null;
-const FORGE_MODULES = 27;
-const FORGE_NAMES = 189;
+const FORGE_BYTES = parseInt('000270546', 10) || null;
+const FORGE_MODULES = 28;
+const FORGE_NAMES = 192;
 const FORGE_DEPS = 0;
 
 
@@ -2221,6 +2242,101 @@ function toAnkiTsv(cards) {
 
 
 // ========================================================================
+// src/shell/ink.js
+// ========================================================================
+/**
+ * INK — the palette, read rather than restated.
+ *
+ * `shell.css` declares the surface at `:root` and CSS uses it through
+ * `var(--t0)`. Canvas cannot: `ctx.fillStyle` takes a colour string, not a
+ * custom property. The usual answer is to paste the hex into the drawing code,
+ * which is how this file came to exist — the palette had thirteen values and
+ * eighty-two spellings, and a theme change could only ever fix the thirteen.
+ *
+ * So the tokens are resolved once, here, and every canvas reads `INK.t0`
+ * instead of `'#f2f2f5'`. The custom property block in `shell.css` is the
+ * single home of a colour; this file is a lens onto it, never a copy of it.
+ *
+ * Three things worth knowing about the mechanism:
+ *
+ *   1. **`getComputedStyle` returns the resolved value**, so a token declared
+ *      twice — once as sRGB hex and once inside `@supports (color: color(
+ *      display-p3 ...))` — arrives here as whichever one this display earned.
+ *      The wide-gamut path survives the trip; hardcoding a hex would have
+ *      thrown it away.
+ *   2. **Resolution happens at script evaluation**, which the welded artifact
+ *      runs at the end of `<body>` with the stylesheet already inlined in
+ *      `<head>`. There is no window in which the tokens are unset.
+ *   3. **Alpha is applied by string surgery**, not by re-deriving a colour.
+ *      `withAlpha` never parses a colour into numbers, because parsing
+ *      `color(display-p3 …)` into 8-bit RGB is exactly the clamp this applet
+ *      exists to talk about. It hands the engine a string the engine already
+ *      knows how to read.
+ *
+ * The neutral overlay is the one token that is not a colour. A hairline or a
+ * scrim on a dark ground is white at low alpha and on a light ground is near
+ * black, so `--wash` holds three channel numbers and `INK.wash(a)` composes
+ * them. One value flips, and every overlay in the applet flips with it.
+ */
+
+/** Read one custom property off the document root. Trimmed, never empty. */
+function token(name) {
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  if (!v) throw new Error(`ink: --${name.slice(2)} is not declared in :root`);
+  return v;
+}
+
+/**
+ * Re-express a resolved colour at a given alpha.
+ *
+ * Handles the three forms `:root` can resolve to. `color()` and the modern
+ * `rgb()` both take a `/ alpha` component, so the transform is an insertion;
+ * hex is widened to `rgba()` because `#rrggbbaa` would mean converting the
+ * alpha to hex for no gain.
+ */
+function withAlpha(color, a) {
+  if (color.startsWith('color(')) return `${color.slice(0, -1)} / ${a})`;
+  if (color.startsWith('rgb')) {
+    const parts = color.slice(color.indexOf('(') + 1, -1).split(/[\s,/]+/).filter(Boolean);
+    return `rgb(${parts.slice(0, 3).join(' ')} / ${a})`;
+  }
+  const n = parseInt(color.slice(1), 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+}
+
+/**
+ * The surface, resolved. Names match the custom properties exactly, so a
+ * reader moving between `shell.css` and a canvas is never translating.
+ *
+ * `v0…v4` are surfaces ordered by prominence, not by lightness: `v0` is the
+ * ground and `v4` is the most raised, on either theme. `t0…t3` are the same
+ * ordering for text. That is why inverting the theme is a value change and not
+ * a rename.
+ */
+const INK = (() => {
+  const surface = ['--v0', '--v1', '--v2', '--v3', '--v4'].map(token);
+  const text = ['--t0', '--t1', '--t2', '--t3'].map(token);
+  const hot = token('--hot');
+  const warn = token('--warn');
+  const bad = token('--bad');
+  const wash = token('--wash');
+
+  return {
+    v0: surface[0], v1: surface[1], v2: surface[2], v3: surface[3], v4: surface[4],
+    t0: text[0], t1: text[1], t2: text[2], t3: text[3],
+    hot, warn, bad,
+    hotDim: token('--hot-dim'),
+    line: token('--line'),
+    line2: token('--line-2'),
+    onHot: token('--on-hot'),
+
+    /** The neutral overlay: hairlines, scrims, and grid fills that are not colour. */
+    wash: (a) => `rgb(${wash} / ${a})`,
+  };
+})();
+
+
+// ========================================================================
 // src/shell/display.js
 // ========================================================================
 /**
@@ -2901,7 +3017,7 @@ function factGrid(rows) {
  */
 
 /** Colour ramp for series. Monochrome by default; the accent marks the subject. */
-const SERIES = ['#5cc8ff', '#f2f2f5', '#9d9da6', '#ffb454', '#ff6b6b', '#61616b'];
+const SERIES = [INK.hot, INK.t0, INK.t1, INK.warn, INK.bad, INK.t2];
 
 class Plot {
   constructor(canvas, opts = {}) {
@@ -3024,7 +3140,7 @@ class Plot {
     g.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
     g.textBaseline = 'middle';
 
-    g.strokeStyle = 'rgba(255,255,255,0.055)';
+    g.strokeStyle = INK.wash(0.055);
     g.lineWidth = 1;
     g.beginPath();
     for (const t of xticks) {
@@ -3039,19 +3155,19 @@ class Plot {
     }
     g.stroke();
 
-    g.fillStyle = '#61616b';
+    g.fillStyle = INK.t2;
     g.textAlign = 'center';
     for (const t of xticks) g.fillText(xfmt(t), this.X(t), b.y + b.h + 11);
     g.textAlign = 'right';
     for (const t of yticks) g.fillText(yfmt(t), b.x - 6, this.Y(t));
 
     if (xlabel) {
-      g.fillStyle = '#3d3d45';
+      g.fillStyle = INK.t3;
       g.textAlign = 'right';
       g.fillText(xlabel, b.x + b.w, b.y + b.h + 11);
     }
     if (ylabel) {
-      g.fillStyle = '#3d3d45';
+      g.fillStyle = INK.t3;
       g.textAlign = 'left';
       g.fillText(ylabel, b.x - 32, b.y + 4);
     }
@@ -3133,7 +3249,7 @@ class Plot {
     return this;
   }
 
-  vline(x, { color = 'rgba(255,255,255,0.22)', dash = [2, 3], label = null } = {}) {
+  vline(x, { color = INK.wash(0.22), dash = [2, 3], label = null } = {}) {
     const g = this.g;
     const b = this.box;
     const X = Plot.crisp(this.X(x));
@@ -3156,7 +3272,7 @@ class Plot {
     return this;
   }
 
-  text(str, px, py, { color = '#9d9da6', align = 'left', size = 10, mono = true, baseline = 'middle' } = {}) {
+  text(str, px, py, { color = INK.t1, align = 'left', size = 10, mono = true, baseline = 'middle' } = {}) {
     const g = this.g;
     g.save();
     g.font = `${size}px ${mono ? 'ui-monospace, SFMono-Regular, Menlo, monospace' : '-apple-system, system-ui, sans-serif'}`;
@@ -3169,7 +3285,7 @@ class Plot {
   }
 
   /** The plot border. Drawn last so series never overlap it. */
-  frame(color = 'rgba(255,255,255,0.09)') {
+  frame(color = INK.wash(0.09)) {
     const g = this.g;
     const b = this.box;
     g.save();
@@ -4090,7 +4206,7 @@ const SLIDE_BOOT = {
             alignItems: 'flex-end',
             padding: '8px',
             font: '10px ui-monospace, monospace',
-            color: 'rgba(0,0,0,0.65)',
+            color: INK.wash(0.65),
           },
         }, 'sRGB'),
         h('div', {
@@ -4101,7 +4217,7 @@ const SLIDE_BOOT = {
             justifyContent: 'flex-end',
             padding: '8px',
             font: '10px ui-monospace, monospace',
-            color: 'rgba(0,0,0,0.65)',
+            color: INK.wash(0.65),
           },
         }, 'Display P3'),
       ]),
@@ -4320,28 +4436,28 @@ function ratioDrawPlot(p, P) {
   const g = p.g;
   const b = p.box;
   g.save();
-  g.fillStyle = 'rgba(255,107,107,0.055)';
+  g.fillStyle = withAlpha(INK.bad, 0.055);
   g.fillRect(b.x, b.y, b.w, p.Y(P.peak) - b.y);
   g.restore();
-  p.text(`above ${P.peak} nits — not reproducible`, b.x + 6, p.Y(P.peak) - 8, { color: 'rgba(255,107,107,0.55)', size: 9 });
+  p.text(`above ${P.peak} nits — not reproducible`, b.x + 6, p.Y(P.peak) - 8, { color: withAlpha(INK.bad, 0.55), size: 9 });
 
   // PQ: absolute. Independent of every control except its own code value.
-  p.fn((x) => Math.max(0.05, pqDecode(x)), { color: '#ffb454', width: 1.75 });
+  p.fn((x) => Math.max(0.05, pqDecode(x)), { color: INK.warn, width: 1.75 });
   // sRGB at the chosen reference white.
-  p.fn((x) => Math.max(0.05, srgbToLinear(x) * P.white), { color: '#5cc8ff', width: 1.75 });
+  p.fn((x) => Math.max(0.05, srgbToLinear(x) * P.white), { color: INK.hot, width: 1.75 });
   // sRGB at two other plausible reference whites, to show the family it lives in.
   for (const w of [80, 500]) {
     p.fn((x) => Math.max(0.05, srgbToLinear(x) * w), {
-      color: 'rgba(92,200,255,0.28)', width: 1, dash: [3, 3],
+      color: withAlpha(INK.hot, 0.28), width: 1, dash: [3, 3],
     });
   }
 
   p.vline(P.code, { label: `code ${P.code.toFixed(2)}` });
-  p.dots([[P.code, Math.max(0.05, srgbToLinear(P.code) * P.white)]], { color: '#5cc8ff', r: 3 });
-  p.dots([[P.code, Math.max(0.05, pqDecode(P.code))]], { color: '#ffb454', r: 3 });
+  p.dots([[P.code, Math.max(0.05, srgbToLinear(P.code) * P.white)]], { color: INK.hot, r: 3 });
+  p.dots([[P.code, Math.max(0.05, pqDecode(P.code))]], { color: INK.warn, r: 3 });
 
-  p.text('PQ · absolute', b.x + b.w - 6, p.Y(pqDecode(0.86)), { color: '#ffb454', align: 'right', size: 10 });
-  p.text('sRGB · relative', b.x + b.w - 6, p.Y(P.white) - 12, { color: '#5cc8ff', align: 'right', size: 10 });
+  p.text('PQ · absolute', b.x + b.w - 6, p.Y(pqDecode(0.86)), { color: INK.warn, align: 'right', size: 10 });
+  p.text('sRGB · relative', b.x + b.w - 6, p.Y(P.white) - 12, { color: INK.hot, align: 'right', size: 10 });
   p.frame();
 }
 
@@ -4382,17 +4498,17 @@ function ratioDrawLadder(canvas, P) {
     g.fillStyle = `rgb(${[0, 0, 0].map(() => Math.round(linearToSrgb(linear) * 255)).join(',')})`;
     g.fillRect(x, y, cw, ch);
 
-    g.strokeStyle = 'rgba(255,255,255,0.09)';
+    g.strokeStyle = INK.wash(0.09);
     g.lineWidth = 1;
     g.strokeRect(Plot.crisp(x), Plot.crisp(y), Math.round(cw), Math.round(ch));
 
     g.font = '10px -apple-system, system-ui, sans-serif';
-    g.fillStyle = '#61616b';
+    g.fillStyle = INK.t2;
     g.textAlign = 'left';
     g.fillText(d.name, x, hgt - 16);
 
     g.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
-    g.fillStyle = i === 1 ? '#5cc8ff' : '#f2f2f5';
+    g.fillStyle = i === 1 ? INK.hot : INK.t0;
     g.fillText(`${fmtNits(linear * d.white)} nits`, x, hgt - 3);
   });
 }
@@ -4605,21 +4721,21 @@ function headroomDrawHist(p, buf, P) {
     pts.push([x0, bins[i]], [x1, bins[i]]);
   }
   p.line([[LO, 0], ...pts, [HI, 0]], {
-    color: 'rgba(92,200,255,0.85)',
+    color: withAlpha(INK.hot, 0.85),
     width: 1,
     close: true,
-    fill: 'rgba(92,200,255,0.13)',
+    fill: withAlpha(INK.hot, 0.13),
   });
 
-  p.vline(0, { color: 'rgba(242,242,245,0.5)', dash: null, label: 'white' });
-  p.vline(P.stops, { color: '#ff6b6b', label: `ceiling +${P.stops.toFixed(1)}` });
+  p.vline(0, { color: withAlpha(INK.t0, 0.5), dash: null, label: 'white' });
+  p.vline(P.stops, { color: INK.bad, label: `ceiling +${P.stops.toFixed(1)}` });
 
   // Shade what the display cannot reach.
   const g = p.g;
   const b = p.box;
   const x = Math.min(b.x + b.w, Math.max(b.x, p.X(P.stops)));
   g.save();
-  g.fillStyle = 'rgba(255,107,107,0.07)';
+  g.fillStyle = withAlpha(INK.bad, 0.07);
   g.fillRect(x, b.y, b.x + b.w - x, b.h);
   g.restore();
 
@@ -4692,9 +4808,9 @@ function volInside(pt, poly) {
 }
 
 const VOL_GAMUTS = [
-  { k: 'srgb', label: 'sRGB', color: '#f2f2f5' },
-  { k: 'p3', label: 'Display P3', color: '#5cc8ff' },
-  { k: 'rec2020', label: 'Rec.2020', color: '#ffb454' },
+  { k: 'srgb', label: 'sRGB', color: INK.t0 },
+  { k: 'p3', label: 'Display P3', color: INK.hot },
+  { k: 'rec2020', label: 'Rec.2020', color: INK.warn },
 ];
 
 const SLIDE_VOLUME = {
@@ -4843,7 +4959,7 @@ function volDraw(p, P, cache, pick) {
     cache = null;
   }
 
-  p.line([...VOL_LOCUS, VOL_LOCUS[0]], { color: 'rgba(255,255,255,0.34)', width: 1, close: true });
+  p.line([...VOL_LOCUS, VOL_LOCUS[0]], { color: INK.wash(0.34), width: 1, close: true });
 
   if (P.daylight) {
     // The CIE daylight locus: a cubic in x generating the D-series illuminants.
@@ -4854,8 +4970,8 @@ function volDraw(p, P, cache, pick) {
         : 0.237040 + 0.24748e3 / cct + 1.9018e6 / (cct * cct) - 2.0064e9 / cct ** 3;
       pts.push([x, -3.0 * x * x + 2.87 * x - 0.275]);
     }
-    p.line(pts, { color: 'rgba(255,255,255,0.45)', width: 1, dash: [3, 3] });
-    p.text('daylight 4000K-25000K', p.X(pts[0][0]) + 8, p.Y(pts[0][1]) + 2, { color: 'rgba(255,255,255,0.45)', size: 9 });
+    p.line(pts, { color: INK.wash(0.45), width: 1, dash: [3, 3] });
+    p.text('daylight 4000K-25000K', p.X(pts[0][0]) + 8, p.Y(pts[0][1]) + 2, { color: INK.wash(0.45), size: 9 });
   }
 
   for (const gm of VOL_GAMUTS) {
@@ -4868,12 +4984,12 @@ function volDraw(p, P, cache, pick) {
 
   // D65. Every space here shares it — the only reason the triangles are
   // directly comparable at all.
-  p.dots([[0.3127, 0.329]], { color: '#f2f2f5', r: 3.5, ring: true });
-  p.text('D65', p.X(0.3127) + 8, p.Y(0.329) + 1, { color: '#9d9da6', size: 9 });
+  p.dots([[0.3127, 0.329]], { color: INK.t0, r: 3.5, ring: true });
+  p.text('D65', p.X(0.3127) + 8, p.Y(0.329) + 1, { color: INK.t1, size: 9 });
 
   if (pick) {
-    p.dots([pick], { color: '#ff6b6b', r: 4.5, ring: true });
-    p.dots([pick], { color: '#ff6b6b', r: 1.5 });
+    p.dots([pick], { color: INK.bad, r: 4.5, ring: true });
+    p.dots([pick], { color: INK.bad, r: 1.5 });
   }
 
   p.frame();
@@ -5005,9 +5121,9 @@ const SLIDE_MAP = {
     work.append(
       h('div.frame.grow', [capImg, canvas]),
       h('div.frame', [capSlice, slice, h('div.legend', [
-        h('span', { style: { color: '#f2f2f5' } }, [h('i'), 'sRGB']),
-        h('span', { style: { color: '#5cc8ff' } }, [h('i'), 'Display P3']),
-        h('span', { style: { color: '#ffb454' } }, [h('i'), 'Rec.2020']),
+        h('span', { style: { color: INK.t0 } }, [h('i'), 'sRGB']),
+        h('span', { style: { color: INK.hot } }, [h('i'), 'Display P3']),
+        h('span', { style: { color: INK.warn } }, [h('i'), 'Rec.2020']),
       ])]),
     );
 
@@ -5146,7 +5262,7 @@ function mapDrawSlice(p, P) {
     ylabel: 'L',
   });
 
-  for (const [space, color] of [['rec2020', '#ffb454'], ['p3', '#5cc8ff'], ['srgb', '#f2f2f5']]) {
+  for (const [space, color] of [['rec2020', INK.warn], ['p3', INK.hot], ['srgb', INK.t0]]) {
     const pts = [];
     for (let i = 0; i <= 48; i++) {
       const L = i / 48;
@@ -5189,20 +5305,20 @@ function mapDrawSlice(p, P) {
 const CURVE_ENCODINGS = {
   srgb: {
     label: 'sRGB',
-    color: '#5cc8ff',
+    color: INK.hot,
     // Relative: scaled by whatever the display calls white.
     nits: (code, white) => srgbToLinear(code) * white,
     note: 'relative, ~2.2 gamma with a linear toe',
   },
   pq: {
     label: 'PQ',
-    color: '#ffb454',
+    color: INK.warn,
     nits: (code) => pqDecode(code),
     note: 'absolute, 0 to 10,000 nits, Barten-fitted',
   },
   hlg: {
     label: 'HLG',
-    color: '#ff6b6b',
+    color: INK.bad,
     // HLG's OOTF maps scene-linear to display-linear with a system gamma that
     // depends on peak luminance. 1.2 at 1000 nits is the BT.2100 reference.
     nits: (code, white, peak) => {
@@ -5344,10 +5460,10 @@ function curveDrawTop(p, P) {
   const g = p.g;
   const b = p.box;
   g.save();
-  g.fillStyle = 'rgba(255,107,107,0.05)';
+  g.fillStyle = withAlpha(INK.bad, 0.05);
   g.fillRect(b.x, b.y, b.w, Math.max(0, p.Y(P.peak) - b.y));
   g.restore();
-  p.text(`beyond ${P.peak} nits`, b.x + 6, p.Y(P.peak) - 8, { color: 'rgba(255,107,107,0.5)', size: 9 });
+  p.text(`beyond ${P.peak} nits`, b.x + 6, p.Y(P.peak) - 8, { color: withAlpha(INK.bad, 0.5), size: 9 });
 
   for (const e of Object.values(CURVE_ENCODINGS)) {
     p.fn((x) => Math.max(0.005, e.nits(x, P.white, P.peak)), { color: e.color, width: 1.6 });
@@ -5390,9 +5506,9 @@ function curveDrawStep(p, P) {
     p.line(pts, { color: e.color, width: 1.5 });
   }
 
-  p.fn((x) => curveBartenThreshold(x), { color: 'rgba(242,242,245,0.55)', width: 1, dash: [4, 3] });
+  p.fn((x) => curveBartenThreshold(x), { color: withAlpha(INK.t0, 0.55), width: 1, dash: [4, 3] });
   p.text('visibility threshold', p.box.x + p.box.w - 6, p.Y(curveBartenThreshold(2000)) - 9, {
-    color: 'rgba(242,242,245,0.55)', align: 'right', size: 9,
+    color: withAlpha(INK.t0, 0.55), align: 'right', size: 9,
   });
   p.frame();
 }
@@ -5575,18 +5691,18 @@ function toneDrawCurves(p, P) {
   // rather than in isolation.
   for (const [k, op] of Object.entries(TONE_OPERATORS)) {
     if (k === P.op) continue;
-    p.fn(op.fn, { color: 'rgba(157,157,166,0.28)', width: 1 });
+    p.fn(op.fn, { color: withAlpha(INK.t1, 0.28), width: 1 });
   }
-  p.fn(TONE_OPERATORS[P.op].fn, { color: '#5cc8ff', width: 2 });
+  p.fn(TONE_OPERATORS[P.op].fn, { color: INK.hot, width: 2 });
 
   // Identity, to show exactly where each curve departs from doing nothing.
-  p.fn((x) => Math.min(1.05, x), { color: 'rgba(242,242,245,0.2)', width: 1, dash: [3, 3] });
-  p.vline(1, { color: 'rgba(242,242,245,0.3)', dash: [2, 3], label: 'display white' });
+  p.fn((x) => Math.min(1.05, x), { color: withAlpha(INK.t0, 0.2), width: 1, dash: [3, 3] });
+  p.vline(1, { color: withAlpha(INK.t0, 0.3), dash: [2, 3], label: 'display white' });
 
   // The exposure the image is actually using, marked on the input axis.
   const k = Math.pow(2, P.ev);
   if (k > p.s.xmin && k < p.s.xmax) {
-    p.vline(k, { color: '#ffb454', dash: [2, 2], label: `1.0 lands at ${k.toFixed(2)}` });
+    p.vline(k, { color: INK.warn, dash: [2, 2], label: `1.0 lands at ${k.toFixed(2)}` });
   }
 
   p.frame();
@@ -6114,9 +6230,9 @@ const SLIDE_BAND = {
 
 const OPT_QUALITIES = [0.25, 0.4, 0.55, 0.7, 0.8, 0.88, 0.95];
 const OPT_FORMATS = [
-  { mime: 'image/jpeg', label: 'JPEG', color: '#ffb454' },
-  { mime: 'image/webp', label: 'WebP', color: '#5cc8ff' },
-  { mime: 'image/avif', label: 'AVIF', color: '#f2f2f5' },
+  { mime: 'image/jpeg', label: 'JPEG', color: INK.warn },
+  { mime: 'image/webp', label: 'WebP', color: INK.hot },
+  { mime: 'image/avif', label: 'AVIF', color: INK.t0 },
 ];
 
 /**
@@ -6415,7 +6531,7 @@ async function optDecode(blob, w, h) {
 function optDrawPlot(p, results, P, refBytes) {
   const all = results.flatMap((s) => s.points);
   if (!all.length) {
-    p.text('measuring', p.box.x + p.box.w / 2, p.box.y + p.box.h / 2, { color: '#3d3d45', align: 'center', size: 11 });
+    p.text('measuring', p.box.x + p.box.w / 2, p.box.y + p.box.h / 2, { color: INK.t3, align: 'center', size: 11 });
     p.frame();
     return;
   }
@@ -6439,18 +6555,18 @@ function optDrawPlot(p, results, P, refBytes) {
   const b = p.box;
   const yb = Math.max(b.y, Math.min(b.y + b.h, p.Y(P.threshold)));
   g.save();
-  g.fillStyle = 'rgba(92,200,255,0.05)';
+  g.fillStyle = withAlpha(INK.hot, 0.05);
   g.fillRect(b.x, yb, b.w, b.y + b.h - yb);
   g.restore();
   g.save();
-  g.strokeStyle = 'rgba(92,200,255,0.5)';
+  g.strokeStyle = withAlpha(INK.hot, 0.5);
   g.setLineDash([4, 3]);
   g.beginPath();
   g.moveTo(b.x, Plot.crisp(yb));
   g.lineTo(b.x + b.w, Plot.crisp(yb));
   g.stroke();
   g.restore();
-  p.text(`budget ${P.threshold.toFixed(2)} jnd`, b.x + 6, yb - 8, { color: 'rgba(92,200,255,0.75)', size: 9 });
+  p.text(`budget ${P.threshold.toFixed(2)} jnd`, b.x + 6, yb - 8, { color: withAlpha(INK.hot, 0.75), size: 9 });
 
   for (const s of results) {
     if (!s.points.length) continue;
@@ -6467,7 +6583,7 @@ function optDrawPlot(p, results, P, refBytes) {
     }
   }
 
-  if (refBytes) p.vline(refBytes, { color: 'rgba(157,157,166,0.4)', label: `PNG ${fmtBytes(refBytes)}` });
+  if (refBytes) p.vline(refBytes, { color: withAlpha(INK.t1, 0.4), label: `PNG ${fmtBytes(refBytes)}` });
   p.frame();
 }
 
@@ -6689,7 +6805,7 @@ const SLIDE_COST = {
 function costDraw(p, measured, P) {
   if (!measured.length) {
     p.text('measuring decode', p.box.x + p.box.w / 2, p.box.y + p.box.h / 2, {
-      color: '#3d3d45', align: 'center', size: 11,
+      color: INK.t3, align: 'center', size: 11,
     });
     p.frame();
     return;
@@ -6721,32 +6837,32 @@ function costDraw(p, measured, P) {
     const yTot = p.Y(r.total);
 
     g.save();
-    g.fillStyle = 'rgba(157,157,166,0.4)';
+    g.fillStyle = withAlpha(INK.t1, 0.4);
     g.fillRect(cx - bw / 2, yT, bw, b.y + b.h - yT);
     g.fillStyle = r.color;
     g.globalAlpha = 0.85;
     g.fillRect(cx - bw / 2, yTot, bw, yT - yTot);
     g.restore();
 
-    p.text(r.label, cx, b.y + b.h + 11, { color: '#9d9da6', align: 'center', size: 10, mono: false });
+    p.text(r.label, cx, b.y + b.h + 11, { color: INK.t1, align: 'center', size: 10, mono: false });
     p.text(`${r.total.toFixed(0)}ms`, cx, yTot - 9, { color: r.color, align: 'center', size: 10 });
-    p.text(fmtBytes(r.bytes), cx, b.y + b.h - 8, { color: 'rgba(8,8,10,0.75)', align: 'center', size: 9 });
+    p.text(fmtBytes(r.bytes), cx, b.y + b.h - 8, { color: withAlpha(INK.t0, 0.75), align: 'center', size: 9 });
     if (yT - yTot > 16) {
-      p.text(`${r.decode.toFixed(0)} decode`, cx, yTot + 11, { color: 'rgba(8,8,10,0.8)', align: 'center', size: 9 });
+      p.text(`${r.decode.toFixed(0)} decode`, cx, yTot + 11, { color: INK.onHot, align: 'center', size: 9 });
     }
   });
 
   g.save();
-  g.strokeStyle = '#5cc8ff';
+  g.strokeStyle = INK.hot;
   g.setLineDash([4, 3]);
   g.beginPath();
   g.moveTo(b.x, Plot.crisp(p.Y(P.target)));
   g.lineTo(b.x + b.w, Plot.crisp(p.Y(P.target)));
   g.stroke();
   g.restore();
-  p.text(`LCP target ${P.target} ms`, b.x + b.w - 6, p.Y(P.target) - 8, { color: '#5cc8ff', align: 'right', size: 9 });
+  p.text(`LCP target ${P.target} ms`, b.x + b.w - 6, p.Y(P.target) - 8, { color: INK.hot, align: 'right', size: 9 });
 
-  p.text('transfer', b.x + 6, b.y + b.h - 8, { color: 'rgba(157,157,166,0.8)', size: 9 });
+  p.text('transfer', b.x + 6, b.y + b.h - 8, { color: withAlpha(INK.t1, 0.8), size: 9 });
   p.frame();
 }
 
@@ -6932,22 +7048,22 @@ const SLIDE_APPLET = {
 
 function appletLine(what, why) {
   return h('div', { style: { display: 'flex', gap: '8px', alignItems: 'baseline' } }, [
-    h('span', { style: { color: '#5cc8ff', font: '11px ui-monospace, monospace' } }, '·'),
-    h('span', { style: { font: '11px -apple-system, system-ui, sans-serif', color: '#f2f2f5', flex: 'none' } }, what),
-    h('span', { style: { font: '10px ui-monospace, monospace', color: '#61616b' } }, why),
+    h('span', { style: { color: INK.hot, font: '11px ui-monospace, monospace' } }, '·'),
+    h('span', { style: { font: '11px -apple-system, system-ui, sans-serif', color: INK.t0, flex: 'none' } }, what),
+    h('span', { style: { font: '10px ui-monospace, monospace', color: INK.t2 } }, why),
   ]);
 }
 
 function appletDrawBar(p, photo) {
   const bytes = FORGE_BYTES || 0;
   if (!photo || !bytes) {
-    p.text('encoding', p.box.x + p.box.w / 2, p.box.y + p.box.h / 2, { color: '#3d3d45', align: 'center', size: 11 });
+    p.text('encoding', p.box.x + p.box.w / 2, p.box.y + p.box.h / 2, { color: INK.t3, align: 'center', size: 11 });
     return;
   }
 
   const rows = [
-    { label: 'This entire application', bytes, color: '#5cc8ff' },
-    { label: `One ${photo.mp.toFixed(1)} MP photo, JPEG q78`, bytes: photo.bytes, color: '#9d9da6' },
+    { label: 'This entire application', bytes, color: INK.hot },
+    { label: `One ${photo.mp.toFixed(1)} MP photo, JPEG q78`, bytes: photo.bytes, color: INK.t1 },
   ];
   const max = Math.max(...rows.map((r) => r.bytes)) * 1.02;
 
@@ -6967,7 +7083,7 @@ function appletDrawBar(p, photo) {
     g.fill();
     g.restore();
 
-    p.text(r.label, b.x, y - 7, { color: '#9d9da6', size: 10, mono: false });
+    p.text(r.label, b.x, y - 7, { color: INK.t1, size: 10, mono: false });
     p.text(fmtBytes(r.bytes), b.x + w + 8, y + hgt / 2, { color: r.color, size: 12 });
   });
 
@@ -6978,7 +7094,7 @@ function appletDrawBar(p, photo) {
       : `the program is ${(1 / ratio).toFixed(1)}x the size of one photograph — try a larger comparison`,
     b.x,
     b.y + b.h - 2,
-    { color: '#61616b', size: 10, mono: false },
+    { color: INK.t2, size: 10, mono: false },
   );
 }
 

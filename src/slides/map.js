@@ -81,9 +81,9 @@ const SLIDE_MAP = {
     work.append(
       h('div.frame.grow', [capImg, canvas]),
       h('div.frame', [capSlice, slice, h('div.legend', [
-        h('span', { style: { color: '#f2f2f5' } }, [h('i'), 'sRGB']),
-        h('span', { style: { color: '#5cc8ff' } }, [h('i'), 'Display P3']),
-        h('span', { style: { color: '#ffb454' } }, [h('i'), 'Rec.2020']),
+        h('span', { style: { color: INK.t0 } }, [h('i'), 'sRGB']),
+        h('span', { style: { color: INK.hot } }, [h('i'), 'Display P3']),
+        h('span', { style: { color: INK.warn } }, [h('i'), 'Rec.2020']),
       ])]),
     );
 
@@ -222,7 +222,7 @@ function mapDrawSlice(p, P) {
     ylabel: 'L',
   });
 
-  for (const [space, color] of [['rec2020', '#ffb454'], ['p3', '#5cc8ff'], ['srgb', '#f2f2f5']]) {
+  for (const [space, color] of [['rec2020', INK.warn], ['p3', INK.hot], ['srgb', INK.t0]]) {
     const pts = [];
     for (let i = 0; i <= 48; i++) {
       const L = i / 48;

@@ -20,7 +20,7 @@
  */
 
 /** Colour ramp for series. Monochrome by default; the accent marks the subject. */
-const SERIES = ['#5cc8ff', '#f2f2f5', '#9d9da6', '#ffb454', '#ff6b6b', '#61616b'];
+const SERIES = [INK.hot, INK.t0, INK.t1, INK.warn, INK.bad, INK.t2];
 
 class Plot {
   constructor(canvas, opts = {}) {
@@ -143,7 +143,7 @@ class Plot {
     g.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
     g.textBaseline = 'middle';
 
-    g.strokeStyle = 'rgba(255,255,255,0.055)';
+    g.strokeStyle = INK.wash(0.055);
     g.lineWidth = 1;
     g.beginPath();
     for (const t of xticks) {
@@ -158,19 +158,19 @@ class Plot {
     }
     g.stroke();
 
-    g.fillStyle = '#61616b';
+    g.fillStyle = INK.t2;
     g.textAlign = 'center';
     for (const t of xticks) g.fillText(xfmt(t), this.X(t), b.y + b.h + 11);
     g.textAlign = 'right';
     for (const t of yticks) g.fillText(yfmt(t), b.x - 6, this.Y(t));
 
     if (xlabel) {
-      g.fillStyle = '#3d3d45';
+      g.fillStyle = INK.t3;
       g.textAlign = 'right';
       g.fillText(xlabel, b.x + b.w, b.y + b.h + 11);
     }
     if (ylabel) {
-      g.fillStyle = '#3d3d45';
+      g.fillStyle = INK.t3;
       g.textAlign = 'left';
       g.fillText(ylabel, b.x - 32, b.y + 4);
     }
@@ -252,7 +252,7 @@ class Plot {
     return this;
   }
 
-  vline(x, { color = 'rgba(255,255,255,0.22)', dash = [2, 3], label = null } = {}) {
+  vline(x, { color = INK.wash(0.22), dash = [2, 3], label = null } = {}) {
     const g = this.g;
     const b = this.box;
     const X = Plot.crisp(this.X(x));
@@ -275,7 +275,7 @@ class Plot {
     return this;
   }
 
-  text(str, px, py, { color = '#9d9da6', align = 'left', size = 10, mono = true, baseline = 'middle' } = {}) {
+  text(str, px, py, { color = INK.t1, align = 'left', size = 10, mono = true, baseline = 'middle' } = {}) {
     const g = this.g;
     g.save();
     g.font = `${size}px ${mono ? 'ui-monospace, SFMono-Regular, Menlo, monospace' : '-apple-system, system-ui, sans-serif'}`;
@@ -288,7 +288,7 @@ class Plot {
   }
 
   /** The plot border. Drawn last so series never overlap it. */
-  frame(color = 'rgba(255,255,255,0.09)') {
+  frame(color = INK.wash(0.09)) {
     const g = this.g;
     const b = this.box;
     g.save();

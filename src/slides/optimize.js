@@ -25,9 +25,9 @@
 
 const OPT_QUALITIES = [0.25, 0.4, 0.55, 0.7, 0.8, 0.88, 0.95];
 const OPT_FORMATS = [
-  { mime: 'image/jpeg', label: 'JPEG', color: '#ffb454' },
-  { mime: 'image/webp', label: 'WebP', color: '#5cc8ff' },
-  { mime: 'image/avif', label: 'AVIF', color: '#f2f2f5' },
+  { mime: 'image/jpeg', label: 'JPEG', color: INK.warn },
+  { mime: 'image/webp', label: 'WebP', color: INK.hot },
+  { mime: 'image/avif', label: 'AVIF', color: INK.t0 },
 ];
 
 /**
@@ -326,7 +326,7 @@ async function optDecode(blob, w, h) {
 function optDrawPlot(p, results, P, refBytes) {
   const all = results.flatMap((s) => s.points);
   if (!all.length) {
-    p.text('measuring', p.box.x + p.box.w / 2, p.box.y + p.box.h / 2, { color: '#3d3d45', align: 'center', size: 11 });
+    p.text('measuring', p.box.x + p.box.w / 2, p.box.y + p.box.h / 2, { color: INK.t3, align: 'center', size: 11 });
     p.frame();
     return;
   }
@@ -350,18 +350,18 @@ function optDrawPlot(p, results, P, refBytes) {
   const b = p.box;
   const yb = Math.max(b.y, Math.min(b.y + b.h, p.Y(P.threshold)));
   g.save();
-  g.fillStyle = 'rgba(92,200,255,0.05)';
+  g.fillStyle = withAlpha(INK.hot, 0.05);
   g.fillRect(b.x, yb, b.w, b.y + b.h - yb);
   g.restore();
   g.save();
-  g.strokeStyle = 'rgba(92,200,255,0.5)';
+  g.strokeStyle = withAlpha(INK.hot, 0.5);
   g.setLineDash([4, 3]);
   g.beginPath();
   g.moveTo(b.x, Plot.crisp(yb));
   g.lineTo(b.x + b.w, Plot.crisp(yb));
   g.stroke();
   g.restore();
-  p.text(`budget ${P.threshold.toFixed(2)} jnd`, b.x + 6, yb - 8, { color: 'rgba(92,200,255,0.75)', size: 9 });
+  p.text(`budget ${P.threshold.toFixed(2)} jnd`, b.x + 6, yb - 8, { color: withAlpha(INK.hot, 0.75), size: 9 });
 
   for (const s of results) {
     if (!s.points.length) continue;
@@ -378,6 +378,6 @@ function optDrawPlot(p, results, P, refBytes) {
     }
   }
 
-  if (refBytes) p.vline(refBytes, { color: 'rgba(157,157,166,0.4)', label: `PNG ${fmtBytes(refBytes)}` });
+  if (refBytes) p.vline(refBytes, { color: withAlpha(INK.t1, 0.4), label: `PNG ${fmtBytes(refBytes)}` });
   p.frame();
 }

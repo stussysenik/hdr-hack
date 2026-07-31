@@ -85,6 +85,19 @@ else
   pass "bounds — no slide reaches into the shell"
 fi
 
+# --------------------------------------------------------------- palette ---
+# The surface has one home: the :root block in shell.css. A colour literal in
+# JS is a second copy that no theme change can reach — which is exactly how
+# the dark palette survived in twelve canvases. ink.js resolves the tokens;
+# anything else spelling one is the defect this gate names.
+PAL=$(grep -rnE "#(0a6ed1|a35f00|cc302a|5cc8ff|f2f2f5|9d9da6|61616b|3d3d45|ffb454|ff6b6b|08080a|0c0c0f|131317|1a1a1f|23232a)|rgba?\\(\\s*[0-9]+\\s*,\\s*[0-9]+\\s*,\\s*[0-9]+" src --include='*.js' | grep -v '^src/shell/ink.js:' || true)
+if [ -n "$PAL" ]; then
+  fail "palette — a colour literal lives outside shell.css"
+  printf '%s\n' "$PAL" | head
+else
+  pass "palette — one home, $(grep -c -- '--' src/shell/shell.css >/dev/null 2>&1; grep -cE '^\s+--[a-z0-9-]+:' src/shell/shell.css) tokens in :root"
+fi
+
 # ------------------------------------------------------------------ lint ---
 # oxlint over the welded scope, not over src/ file-by-file — see lint.mjs for
 # why. Exit 2 means the linter could not be fetched, which is a SKIP and not a

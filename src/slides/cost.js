@@ -212,7 +212,7 @@ const SLIDE_COST = {
 function costDraw(p, measured, P) {
   if (!measured.length) {
     p.text('measuring decode', p.box.x + p.box.w / 2, p.box.y + p.box.h / 2, {
-      color: '#3d3d45', align: 'center', size: 11,
+      color: INK.t3, align: 'center', size: 11,
     });
     p.frame();
     return;
@@ -244,31 +244,31 @@ function costDraw(p, measured, P) {
     const yTot = p.Y(r.total);
 
     g.save();
-    g.fillStyle = 'rgba(157,157,166,0.4)';
+    g.fillStyle = withAlpha(INK.t1, 0.4);
     g.fillRect(cx - bw / 2, yT, bw, b.y + b.h - yT);
     g.fillStyle = r.color;
     g.globalAlpha = 0.85;
     g.fillRect(cx - bw / 2, yTot, bw, yT - yTot);
     g.restore();
 
-    p.text(r.label, cx, b.y + b.h + 11, { color: '#9d9da6', align: 'center', size: 10, mono: false });
+    p.text(r.label, cx, b.y + b.h + 11, { color: INK.t1, align: 'center', size: 10, mono: false });
     p.text(`${r.total.toFixed(0)}ms`, cx, yTot - 9, { color: r.color, align: 'center', size: 10 });
-    p.text(fmtBytes(r.bytes), cx, b.y + b.h - 8, { color: 'rgba(8,8,10,0.75)', align: 'center', size: 9 });
+    p.text(fmtBytes(r.bytes), cx, b.y + b.h - 8, { color: withAlpha(INK.t0, 0.75), align: 'center', size: 9 });
     if (yT - yTot > 16) {
-      p.text(`${r.decode.toFixed(0)} decode`, cx, yTot + 11, { color: 'rgba(8,8,10,0.8)', align: 'center', size: 9 });
+      p.text(`${r.decode.toFixed(0)} decode`, cx, yTot + 11, { color: INK.onHot, align: 'center', size: 9 });
     }
   });
 
   g.save();
-  g.strokeStyle = '#5cc8ff';
+  g.strokeStyle = INK.hot;
   g.setLineDash([4, 3]);
   g.beginPath();
   g.moveTo(b.x, Plot.crisp(p.Y(P.target)));
   g.lineTo(b.x + b.w, Plot.crisp(p.Y(P.target)));
   g.stroke();
   g.restore();
-  p.text(`LCP target ${P.target} ms`, b.x + b.w - 6, p.Y(P.target) - 8, { color: '#5cc8ff', align: 'right', size: 9 });
+  p.text(`LCP target ${P.target} ms`, b.x + b.w - 6, p.Y(P.target) - 8, { color: INK.hot, align: 'right', size: 9 });
 
-  p.text('transfer', b.x + 6, b.y + b.h - 8, { color: 'rgba(157,157,166,0.8)', size: 9 });
+  p.text('transfer', b.x + 6, b.y + b.h - 8, { color: withAlpha(INK.t1, 0.8), size: 9 });
   p.frame();
 }

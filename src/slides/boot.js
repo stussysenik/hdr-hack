@@ -63,7 +63,7 @@ const SLIDE_BOOT = {
             alignItems: 'flex-end',
             padding: '8px',
             font: '10px ui-monospace, monospace',
-            color: 'rgba(0,0,0,0.65)',
+            color: INK.wash(0.65),
           },
         }, 'sRGB'),
         h('div', {
@@ -74,7 +74,7 @@ const SLIDE_BOOT = {
             justifyContent: 'flex-end',
             padding: '8px',
             font: '10px ui-monospace, monospace',
-            color: 'rgba(0,0,0,0.65)',
+            color: INK.wash(0.65),
           },
         }, 'Display P3'),
       ]),

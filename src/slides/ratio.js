@@ -126,28 +126,28 @@ function ratioDrawPlot(p, P) {
   const g = p.g;
   const b = p.box;
   g.save();
-  g.fillStyle = 'rgba(255,107,107,0.055)';
+  g.fillStyle = withAlpha(INK.bad, 0.055);
   g.fillRect(b.x, b.y, b.w, p.Y(P.peak) - b.y);
   g.restore();
-  p.text(`above ${P.peak} nits — not reproducible`, b.x + 6, p.Y(P.peak) - 8, { color: 'rgba(255,107,107,0.55)', size: 9 });
+  p.text(`above ${P.peak} nits — not reproducible`, b.x + 6, p.Y(P.peak) - 8, { color: withAlpha(INK.bad, 0.55), size: 9 });
 
   // PQ: absolute. Independent of every control except its own code value.
-  p.fn((x) => Math.max(0.05, pqDecode(x)), { color: '#ffb454', width: 1.75 });
+  p.fn((x) => Math.max(0.05, pqDecode(x)), { color: INK.warn, width: 1.75 });
   // sRGB at the chosen reference white.
-  p.fn((x) => Math.max(0.05, srgbToLinear(x) * P.white), { color: '#5cc8ff', width: 1.75 });
+  p.fn((x) => Math.max(0.05, srgbToLinear(x) * P.white), { color: INK.hot, width: 1.75 });
   // sRGB at two other plausible reference whites, to show the family it lives in.
   for (const w of [80, 500]) {
     p.fn((x) => Math.max(0.05, srgbToLinear(x) * w), {
-      color: 'rgba(92,200,255,0.28)', width: 1, dash: [3, 3],
+      color: withAlpha(INK.hot, 0.28), width: 1, dash: [3, 3],
     });
   }
 
   p.vline(P.code, { label: `code ${P.code.toFixed(2)}` });
-  p.dots([[P.code, Math.max(0.05, srgbToLinear(P.code) * P.white)]], { color: '#5cc8ff', r: 3 });
-  p.dots([[P.code, Math.max(0.05, pqDecode(P.code))]], { color: '#ffb454', r: 3 });
+  p.dots([[P.code, Math.max(0.05, srgbToLinear(P.code) * P.white)]], { color: INK.hot, r: 3 });
+  p.dots([[P.code, Math.max(0.05, pqDecode(P.code))]], { color: INK.warn, r: 3 });
 
-  p.text('PQ · absolute', b.x + b.w - 6, p.Y(pqDecode(0.86)), { color: '#ffb454', align: 'right', size: 10 });
-  p.text('sRGB · relative', b.x + b.w - 6, p.Y(P.white) - 12, { color: '#5cc8ff', align: 'right', size: 10 });
+  p.text('PQ · absolute', b.x + b.w - 6, p.Y(pqDecode(0.86)), { color: INK.warn, align: 'right', size: 10 });
+  p.text('sRGB · relative', b.x + b.w - 6, p.Y(P.white) - 12, { color: INK.hot, align: 'right', size: 10 });
   p.frame();
 }
 
@@ -188,17 +188,17 @@ function ratioDrawLadder(canvas, P) {
     g.fillStyle = `rgb(${[0, 0, 0].map(() => Math.round(linearToSrgb(linear) * 255)).join(',')})`;
     g.fillRect(x, y, cw, ch);
 
-    g.strokeStyle = 'rgba(255,255,255,0.09)';
+    g.strokeStyle = INK.wash(0.09);
     g.lineWidth = 1;
     g.strokeRect(Plot.crisp(x), Plot.crisp(y), Math.round(cw), Math.round(ch));
 
     g.font = '10px -apple-system, system-ui, sans-serif';
-    g.fillStyle = '#61616b';
+    g.fillStyle = INK.t2;
     g.textAlign = 'left';
     g.fillText(d.name, x, hgt - 16);
 
     g.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
-    g.fillStyle = i === 1 ? '#5cc8ff' : '#f2f2f5';
+    g.fillStyle = i === 1 ? INK.hot : INK.t0;
     g.fillText(`${fmtNits(linear * d.white)} nits`, x, hgt - 3);
   });
 }

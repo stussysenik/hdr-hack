@@ -23,20 +23,20 @@
 const CURVE_ENCODINGS = {
   srgb: {
     label: 'sRGB',
-    color: '#5cc8ff',
+    color: INK.hot,
     // Relative: scaled by whatever the display calls white.
     nits: (code, white) => srgbToLinear(code) * white,
     note: 'relative, ~2.2 gamma with a linear toe',
   },
   pq: {
     label: 'PQ',
-    color: '#ffb454',
+    color: INK.warn,
     nits: (code) => pqDecode(code),
     note: 'absolute, 0 to 10,000 nits, Barten-fitted',
   },
   hlg: {
     label: 'HLG',
-    color: '#ff6b6b',
+    color: INK.bad,
     // HLG's OOTF maps scene-linear to display-linear with a system gamma that
     // depends on peak luminance. 1.2 at 1000 nits is the BT.2100 reference.
     nits: (code, white, peak) => {
@@ -178,10 +178,10 @@ function curveDrawTop(p, P) {
   const g = p.g;
   const b = p.box;
   g.save();
-  g.fillStyle = 'rgba(255,107,107,0.05)';
+  g.fillStyle = withAlpha(INK.bad, 0.05);
   g.fillRect(b.x, b.y, b.w, Math.max(0, p.Y(P.peak) - b.y));
   g.restore();
-  p.text(`beyond ${P.peak} nits`, b.x + 6, p.Y(P.peak) - 8, { color: 'rgba(255,107,107,0.5)', size: 9 });
+  p.text(`beyond ${P.peak} nits`, b.x + 6, p.Y(P.peak) - 8, { color: withAlpha(INK.bad, 0.5), size: 9 });
 
   for (const e of Object.values(CURVE_ENCODINGS)) {
     p.fn((x) => Math.max(0.005, e.nits(x, P.white, P.peak)), { color: e.color, width: 1.6 });
@@ -224,9 +224,9 @@ function curveDrawStep(p, P) {
     p.line(pts, { color: e.color, width: 1.5 });
   }
 
-  p.fn((x) => curveBartenThreshold(x), { color: 'rgba(242,242,245,0.55)', width: 1, dash: [4, 3] });
+  p.fn((x) => curveBartenThreshold(x), { color: withAlpha(INK.t0, 0.55), width: 1, dash: [4, 3] });
   p.text('visibility threshold', p.box.x + p.box.w - 6, p.Y(curveBartenThreshold(2000)) - 9, {
-    color: 'rgba(242,242,245,0.55)', align: 'right', size: 9,
+    color: withAlpha(INK.t0, 0.55), align: 'right', size: 9,
   });
   p.frame();
 }
