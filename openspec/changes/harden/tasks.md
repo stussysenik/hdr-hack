@@ -46,7 +46,9 @@ and a `size` line carrying a number and a budget.
       picked: slide 12 measures the artifact against a 4 MP JPEG at 563 KB, and
       half of that keeps the closing claim true by a factor of two. Closes
       `forge` task 8.
-- [ ] 6. Private GitHub repo, pushed.
+- [x] 6. Private GitHub repo, pushed:
+      `https://github.com/stussysenik/hdr-hack` — visibility **PRIVATE**,
+      default branch `main`, three commits.
 
 ## Open
 
