@@ -10,3 +10,4 @@ package-lock.json
 *.log
 dist/.weld.js
 dist/.weld.json
+.vercel

@@ -5,13 +5,15 @@ Twelve concepts, one per page, each with a live demo that computes its own
 numbers. Plus a spaced-repetition ledger, so the twelve things survive Thursday.
 
 **It is one HTML file.** No dependencies, no server, no network, no install.
-Double-click `dist/hdr.html`.
+Double-click `dist/hdr.html`, or open
+**<https://hdr-hack-kappa.vercel.app>** — the deployed page is that file byte
+for byte, and it makes no request after the one that fetched it.
 
 ```sh
 node --test 'test/*.test.js'   # the colour kernel — 50 tests
 node forge.mjs                 # src/ -> dist/hdr.html
 node lint.mjs                  # oxlint over the welded scope
-./verify.sh                    # eleven gates, then a NOT PROVEN block
+./verify.sh                    # twelve gates, then a NOT PROVEN block
 node serve.mjs                 # http://localhost:8137
 ```
 
@@ -57,7 +59,7 @@ src/shell/    the applet — display probe, DOM, controls, plot, raster, deck
 src/slides/   twelve concepts, one file each
 forge.mjs     the weld — ~60 lines, node builtins, refuses a network reference
 lint.mjs      oxlint via npx, on the weld — nothing is installed, ever
-verify.sh     eleven gates, ending in what they did NOT prove
+verify.sh     twelve gates, ending in what they did NOT prove
 dist/hdr.html the artifact
 ```
 

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "dist",
+  "buildCommand": null,
+  "installCommand": null,
+  "framework": null,
+  "rewrites": [{ "source": "/", "destination": "/hdr.html" }],
+  "headers": [
+    {
+      "source": "/hdr.html",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+    }
+  ]
+}
